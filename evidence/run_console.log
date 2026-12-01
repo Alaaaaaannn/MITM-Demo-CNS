@@ -1,0 +1,456 @@
+==================================================================
+ SecureChat - CNS project evidence run
+ started: 2026-12-01 16:11:49 IST
+==================================================================
+date        : 2026-12-01T16:11:49+05:30
+host        : victus
+user        : alan
+kernel      : Linux 7.0.0-44-generic x86_64
+os          : Ubuntu 26.04.1 LTS
+cpu         : Intel(R) Core(TM) 5 210H
+python      : Python 3.14.4
+packages    :
+  cffi==2.1.1
+  cryptography==50.0.2
+  matplotlib==3.11.2
+  pytest==9.2.0
+openssl     : OpenSSL 4.0.3 29 Sep 2026
+
+---- [1/4] Unit + integration tests ----
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/alan/Projects/CNS/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/alan/Projects/CNS
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 30 items
+
+tests/test_attacks.py::test_scenario_behaves_as_expected[s1-plain-passive] PASSED [  3%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s2-dh-passive] PASSED [  6%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s3-dh-keyswap] PASSED [ 10%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s4-authdh-keyswap] PASSED [ 13%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s5-authdh-tamper] PASSED [ 16%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s6-authdh-replay] PASSED [ 20%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s7-authdh-downgrade] PASSED [ 23%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s8-authdh-passive] PASSED [ 26%]
+tests/test_crypto_core.py::test_base64_roundtrip PASSED                  [ 30%]
+tests/test_crypto_core.py::test_fingerprint_format_and_determinism PASSED [ 33%]
+tests/test_crypto_core.py::test_x25519_both_sides_agree PASSED           [ 36%]
+tests/test_crypto_core.py::test_x25519_rejects_low_order_point PASSED    [ 40%]
+tests/test_crypto_core.py::test_ed25519_sign_verify_and_reject PASSED    [ 43%]
+tests/test_crypto_core.py::test_identity_save_load PASSED                [ 46%]
+tests/test_crypto_core.py::test_transcript_hash_is_unambiguous PASSED    [ 50%]
+tests/test_crypto_core.py::test_session_keys_are_distinct_and_bound_to_transcript PASSED [ 53%]
+tests/test_crypto_core.py::test_aes_gcm_roundtrip_and_tamper_detection PASSED [ 56%]
+tests/test_crypto_core.py::test_aes_gcm_binds_sequence_number_and_direction PASSED [ 60%]
+tests/test_crypto_core.py::test_nonces_unique_per_sequence PASSED        [ 63%]
+tests/test_session.py::test_handshake_and_bidirectional_messages[plain] PASSED [ 66%]
+tests/test_session.py::test_handshake_and_bidirectional_messages[dh] PASSED [ 70%]
+tests/test_session.py::test_handshake_and_bidirectional_messages[authdh] PASSED [ 73%]
+tests/test_session.py::test_authdh_requires_keys PASSED                  [ 76%]
+tests/test_session.py::test_authdh_wrong_pinned_key_is_rejected PASSED   [ 80%]
+tests/test_session.py::test_responder_rejects_unknown_initiator PASSED   [ 83%]
+tests/test_session.py::test_mode_mismatch_detected PASSED                [ 86%]
+tests/test_session.py::test_ciphertext_never_contains_plaintext PASSED   [ 90%]
+tests/test_session.py::test_send_before_handshake_fails PASSED           [ 93%]
+tests/test_session.py::test_replayed_frame_rejected PASSED               [ 96%]
+tests/test_session.py::test_message_gap_rejected PASSED                  [100%]
+
+----- generated xml file: /home/alan/Projects/CNS/evidence/tests/junit.xml -----
+============================== 30 passed in 0.58s ==============================
+
+---- [2/4] Attack / defence scenarios ----
+
+====================================================================================================
+SCENARIO 1: No encryption, passive eavesdropper
+====================================================================================================
+16:11:51.145 +    1.0ms [SETUP  ] Scenario 1: No encryption, passive eavesdropper
+16:11:51.145 +    1.2ms [SETUP  ] goal: Show why encryption is needed
+16:11:51.145 +    1.2ms [SETUP  ] protocol mode=plain, attack=passive
+16:11:51.145 +    1.3ms [SETUP  ] Bob listens on 127.0.0.1:38855; Mallory intercepts on 127.0.0.1:49367
+16:11:51.148 +    3.6ms [ALICE  ] sending HELLO (plaintext mode, no keys)
+16:11:51.148 +    3.7ms [MALLORY] victim connected from 127.0.0.1:44528; opening connection to real server 127.0.0.1:38855
+16:11:51.148 +    4.3ms [MALLORY] [Alice->Bob] HELLO mode=plain name=alice
+16:11:51.149 +    4.7ms [MALLORY] [Bob->Alice] HELLO_ACK mode=plain name=bob
+16:11:51.149 +    5.2ms [ALICE  ] plaintext session with bob established (NO protection)
+16:11:51.149 +    5.4ms [ALICE  ] sending: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.149 +    5.3ms [MALLORY] [Alice->Bob] FINISH
+16:11:51.150 +    5.8ms [BOB    ] plaintext session with alice established (NO protection)
+16:11:51.150 +    5.9ms [MALLORY] [Alice->Bob] PLAINTEXT READ: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.191 +   46.9ms [BOB    ] received: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.191 +   47.2ms [MALLORY] [Bob->Alice] PLAINTEXT READ: 'OK, got message 1.'
+16:11:51.192 +   47.6ms [ALICE  ] received: 'OK, got message 1.'
+16:11:51.192 +   47.7ms [ALICE  ] sending: 'Please transfer Rs 5000 to account 1234-5678.'
+16:11:51.192 +   47.9ms [MALLORY] [Alice->Bob] PLAINTEXT READ: 'Please transfer Rs 5000 to account 1234-5678.'
+16:11:51.192 +   48.4ms [BOB    ] received: 'Please transfer Rs 5000 to account 1234-5678.'
+16:11:51.193 +   48.9ms [MALLORY] [Bob->Alice] PLAINTEXT READ: 'OK, got message 2.'
+16:11:51.194 +   50.0ms [ALICE  ] received: 'OK, got message 2.'
+16:11:51.194 +   50.2ms [ALICE  ] sending: 'Thanks, talk later.'
+16:11:51.195 +   50.6ms [MALLORY] [Alice->Bob] PLAINTEXT READ: 'Thanks, talk later.'
+16:11:51.196 +   52.0ms [BOB    ] received: 'Thanks, talk later.'
+16:11:51.197 +   52.8ms [MALLORY] [Bob->Alice] PLAINTEXT READ: 'OK, got message 3.'
+16:11:51.198 +   53.7ms [ALICE  ] received: 'OK, got message 3.'
+16:11:51.198 +   54.2ms [MALLORY] [Alice->Bob] BYE
+16:11:51.199 +   54.9ms [BOB    ] peer left the chat
+16:11:51.200 +   55.6ms [MALLORY] [Bob->Alice] BYE
+16:11:51.202 +   57.7ms [MALLORY] done. plaintext messages read: 6, messages modified: 0
+16:11:51.203 +   58.5ms [RESULT ] Bob received 3 message(s): ["Hi Bob, it's Alice. Ready for the transfer details?", 'Please transfer Rs 5000 to account 1234-5678.', 'Thanks, talk later.']
+16:11:51.203 +   58.8ms [RESULT ] Mallory read 6 plaintext message(s), modified 0
+16:11:51.203 +   59.0ms [RESULT ] expected: Mallory reads every message (confidentiality broken)
+16:11:51.203 +   59.1ms [RESULT ] verdict : PASS - behaved as expected
+
+====================================================================================================
+SCENARIO 2: Unauthenticated DH + AES-GCM, passive eavesdropper
+====================================================================================================
+16:11:51.204 +    0.9ms [SETUP  ] Scenario 2: Unauthenticated DH + AES-GCM, passive eavesdropper
+16:11:51.205 +    1.1ms [SETUP  ] goal: Show that encryption stops eavesdropping
+16:11:51.205 +    1.3ms [SETUP  ] protocol mode=dh, attack=passive
+16:11:51.205 +    1.5ms [SETUP  ] Bob listens on 127.0.0.1:53933; Mallory intercepts on 127.0.0.1:56999
+16:11:51.207 +    3.4ms [MALLORY] victim connected from 127.0.0.1:45924; opening connection to real server 127.0.0.1:53933
+16:11:51.216 +   12.2ms [ALICE  ] sending HELLO with ephemeral X25519 key cb643ca76e11873e...
+16:11:51.216 +   12.6ms [MALLORY] [Alice->Bob] HELLO mode=dh name=alice eph=cb643ca76e11873e...
+16:11:51.217 +   13.4ms [BOB    ] received HELLO from alice with ephemeral key cb643ca76e11873e...
+16:11:51.218 +   14.2ms [MALLORY] [Bob->Alice] HELLO_ACK mode=dh name=bob eph=07e5a5f6b37aca84...
+16:11:51.219 +   15.4ms [ALICE  ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint 6064:9e61:3a40:8807:1aed:b1c4:a9ef:f118
+16:11:51.219 +   15.7ms [ALICE  ] secure session with bob established (mode=dh)
+16:11:51.220 +   15.8ms [ALICE  ] sending: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.220 +   15.9ms [MALLORY] [Alice->Bob] FINISH
+16:11:51.220 +   16.3ms [BOB    ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint 6064:9e61:3a40:8807:1aed:b1c4:a9ef:f118
+16:11:51.220 +   16.4ms [BOB    ] secure session with alice established (mode=dh)
+16:11:51.220 +   16.3ms [MALLORY] [Alice->Bob] ciphertext seq=1 66507a1c363f4763c8472de19f413a6b468b9406... (67 B) - unreadable
+16:11:51.260 +   56.3ms [BOB    ] received: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.260 +   56.6ms [MALLORY] [Bob->Alice] ciphertext seq=1 ac231e675e864a43b3bb27e46e73d38d92ac4fcc... (34 B) - unreadable
+16:11:51.260 +   56.8ms [ALICE  ] received: 'OK, got message 1.'
+16:11:51.261 +   56.9ms [ALICE  ] sending: 'Please transfer Rs 5000 to account 1234-5678.'
+16:11:51.261 +   57.0ms [MALLORY] [Alice->Bob] ciphertext seq=2 25ee16a8fa71da387a6a39b02a03010e981d79dd... (61 B) - unreadable
+16:11:51.261 +   57.3ms [BOB    ] received: 'Please transfer Rs 5000 to account 1234-5678.'
+16:11:51.261 +   57.4ms [MALLORY] [Bob->Alice] ciphertext seq=2 73e71e18dd41817599787d6cb8d6de6d3da17aeb... (34 B) - unreadable
+16:11:51.261 +   57.7ms [ALICE  ] received: 'OK, got message 2.'
+16:11:51.261 +   57.7ms [ALICE  ] sending: 'Thanks, talk later.'
+16:11:51.262 +   57.9ms [MALLORY] [Alice->Bob] ciphertext seq=3 912d2f643a72b9d740469e985b793ecb241d509d... (35 B) - unreadable
+16:11:51.262 +   58.3ms [BOB    ] received: 'Thanks, talk later.'
+16:11:51.262 +   58.5ms [MALLORY] [Bob->Alice] ciphertext seq=3 61c3043f4593e13d44dea9a322a3d4bf1be17806... (34 B) - unreadable
+16:11:51.262 +   58.8ms [ALICE  ] received: 'OK, got message 3.'
+16:11:51.263 +   58.9ms [MALLORY] [Alice->Bob] BYE
+16:11:51.263 +   59.2ms [BOB    ] peer left the chat
+16:11:51.263 +   59.5ms [MALLORY] [Bob->Alice] BYE
+16:11:51.263 +   59.8ms [MALLORY] done. plaintext messages read: 0, messages modified: 0
+16:11:51.264 +   60.0ms [RESULT ] session fingerprints: Alice 6064:9e61:3a40:8807:1aed:b1c4:a9ef:f118 | Bob 6064:9e61:3a40:8807:1aed:b1c4:a9ef:f118 -> MATCH
+16:11:51.264 +   60.1ms [RESULT ] Bob received 3 message(s): ["Hi Bob, it's Alice. Ready for the transfer details?", 'Please transfer Rs 5000 to account 1234-5678.', 'Thanks, talk later.']
+16:11:51.264 +   60.1ms [RESULT ] Mallory read 0 plaintext message(s), modified 0
+16:11:51.264 +   60.2ms [RESULT ] expected: Mallory sees only ciphertext; Bob gets all 3 messages
+16:11:51.264 +   60.2ms [RESULT ] verdict : PASS - behaved as expected
+
+====================================================================================================
+SCENARIO 3: Unauthenticated DH, active key-swap MITM
+====================================================================================================
+16:11:51.264 +    0.3ms [SETUP  ] Scenario 3: Unauthenticated DH, active key-swap MITM
+16:11:51.264 +    0.4ms [SETUP  ] goal: Show the classic Diffie-Hellman man-in-the-middle
+16:11:51.264 +    0.4ms [SETUP  ] protocol mode=dh, attack=keyswap
+16:11:51.265 +    0.5ms [SETUP  ] Bob listens on 127.0.0.1:34041; Mallory intercepts on 127.0.0.1:38891
+16:11:51.265 +    1.1ms [ALICE  ] sending HELLO with ephemeral X25519 key 40601e44e6606969...
+16:11:51.265 +    1.1ms [MALLORY] victim connected from 127.0.0.1:54880; opening connection to real server 127.0.0.1:34041
+16:11:51.265 +    1.4ms [MALLORY] [Alice->Bob] HELLO mode=dh name=alice eph=40601e44e6606969...
+16:11:51.266 +    1.6ms [MALLORY] KEYSWAP: replacing Alice's ephemeral key with Mallory's 718e6e6c514098f1...
+16:11:51.266 +    1.7ms [BOB    ] received HELLO from alice with ephemeral key 718e6e6c514098f1...
+16:11:51.266 +    1.9ms [MALLORY] [Bob->Alice] HELLO_ACK mode=dh name=bob eph=4d3391b7745b2d95...
+16:11:51.266 +    2.0ms [MALLORY] KEYSWAP: replacing Bob's ephemeral key with Mallory's bb8461ca95149d81...
+16:11:51.266 +    2.4ms [ALICE  ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint db19:5a07:7394:00ad:972f:0e67:bf9b:02a7
+16:11:51.266 +    2.5ms [ALICE  ] secure session with bob established (mode=dh)
+16:11:51.267 +    2.7ms [ALICE  ] sending: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.267 +    2.7ms [BOB    ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint f5d4:24ba:9776:1546:9831:40b0:b388:a6ff
+16:11:51.267 +    2.9ms [BOB    ] secure session with alice established (mode=dh)
+16:11:51.267 +    2.6ms [MALLORY] MITM ESTABLISHED. Alice<->Mallory session db19:5a07:7394:00ad:972f:0e67:bf9b:02a7 | Mallory<->Bob session f5d4:24ba:9776:1546:9831:40b0:b388:a6ff
+16:11:51.267 +    3.2ms [MALLORY] [Alice->Bob] DECRYPTED: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.307 +   43.1ms [BOB    ] received: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.308 +   43.7ms [MALLORY] [Bob->Alice] DECRYPTED: 'OK, got message 1.'
+16:11:51.309 +   45.0ms [ALICE  ] received: 'OK, got message 1.'
+16:11:51.309 +   45.2ms [ALICE  ] sending: 'Please transfer Rs 5000 to account 1234-5678.'
+16:11:51.311 +   47.4ms [MALLORY] [Alice->Bob] DECRYPTED: 'Please transfer Rs 5000 to account 1234-5678.'
+16:11:51.312 +   47.6ms [MALLORY] [Alice->Bob] MODIFIED to: 'Please transfer Rs 5000 to account 9999-0000.'
+16:11:51.312 +   48.1ms [BOB    ] received: 'Please transfer Rs 5000 to account 9999-0000.'
+16:11:51.312 +   48.5ms [MALLORY] [Bob->Alice] DECRYPTED: 'OK, got message 2.'
+16:11:51.314 +   50.0ms [ALICE  ] received: 'OK, got message 2.'
+16:11:51.314 +   50.2ms [ALICE  ] sending: 'Thanks, talk later.'
+16:11:51.314 +   50.5ms [MALLORY] [Alice->Bob] DECRYPTED: 'Thanks, talk later.'
+16:11:51.315 +   50.9ms [BOB    ] received: 'Thanks, talk later.'
+16:11:51.315 +   51.2ms [MALLORY] [Bob->Alice] DECRYPTED: 'OK, got message 3.'
+16:11:51.316 +   51.7ms [ALICE  ] received: 'OK, got message 3.'
+16:11:51.316 +   51.9ms [MALLORY] [Alice->Bob] BYE
+16:11:51.316 +   52.3ms [BOB    ] peer left the chat
+16:11:51.317 +   52.6ms [MALLORY] [Bob->Alice] BYE
+16:11:51.317 +   53.2ms [MALLORY] done. plaintext messages read: 6, messages modified: 1
+16:11:51.318 +   53.6ms [RESULT ] session fingerprints: Alice db19:5a07:7394:00ad:972f:0e67:bf9b:02a7 | Bob f5d4:24ba:9776:1546:9831:40b0:b388:a6ff -> DIFFERENT (a MITM would be visible on comparison)
+16:11:51.318 +   53.7ms [RESULT ] Bob received 3 message(s): ["Hi Bob, it's Alice. Ready for the transfer details?", 'Please transfer Rs 5000 to account 9999-0000.', 'Thanks, talk later.']
+16:11:51.318 +   53.7ms [RESULT ] Mallory read 6 plaintext message(s), modified 1
+16:11:51.318 +   53.8ms [RESULT ] expected: Mallory decrypts everything and changes the account number; nobody notices
+16:11:51.318 +   53.9ms [RESULT ] verdict : PASS - behaved as expected
+
+====================================================================================================
+SCENARIO 4: Authenticated DH (Ed25519), active key-swap MITM
+====================================================================================================
+16:11:51.318 +    0.4ms [SETUP  ] Scenario 4: Authenticated DH (Ed25519), active key-swap MITM
+16:11:51.319 +    0.6ms [SETUP  ] goal: Show that signed handshakes defeat the MITM
+16:11:51.319 +    0.6ms [SETUP  ] protocol mode=authdh, attack=keyswap
+16:11:51.319 +    0.7ms [SETUP  ] Alice identity a65a:e1eb:b76b:272e:41cc:e728:c94a:af34 (pinned by Bob)
+16:11:51.319 +    0.7ms [SETUP  ] Bob   identity 52d5:8b0a:ff80:3355:9dc6:aa20:af0f:7afa (pinned by Alice)
+16:11:51.319 +    0.9ms [SETUP  ] Bob listens on 127.0.0.1:44199; Mallory intercepts on 127.0.0.1:48047
+16:11:51.320 +    1.9ms [ALICE  ] sending HELLO with ephemeral X25519 key 5d9b8d5303f7aeca...
+16:11:51.320 +    2.2ms [MALLORY] victim connected from 127.0.0.1:40120; opening connection to real server 127.0.0.1:44199
+16:11:51.320 +    2.5ms [MALLORY] [Alice->Bob] HELLO mode=authdh name=alice eph=5d9b8d5303f7aeca...
+16:11:51.321 +    3.0ms [MALLORY] KEYSWAP: replacing Alice's ephemeral key with Mallory's 5e7786de9ddf39be...
+16:11:51.322 +    3.6ms [BOB    ] received HELLO from alice with ephemeral key 5e7786de9ddf39be...
+16:11:51.323 +    4.6ms [MALLORY] [Bob->Alice] HELLO_ACK mode=authdh name=bob eph=18778664d4ffae17... +signature
+16:11:51.323 +    4.8ms [MALLORY] Bob's HELLO_ACK is signed with his Ed25519 identity key. Mallory cannot produce Bob's signature, so she re-signs the altered transcript with her OWN key and hopes Alice doesn't check
+16:11:51.323 +    5.0ms [MALLORY] KEYSWAP: replacing Bob's ephemeral key with Mallory's a475090ab042cc43...
+16:11:51.324 +    6.3ms [ALICE  ] !!! SECURITY ALERT: responder's Ed25519 signature does not verify against the pinned key - possible MAN-IN-THE-MIDDLE, handshake aborted
+16:11:51.324 +    6.4ms [MALLORY] ATTACK FAILED: Alice rejected the handshake (responder's Ed25519 signature does not verify against the pinned key - possible MAN-IN-THE-MIDDLE, handshake aborted)
+16:11:51.325 +    7.1ms [MALLORY] done. plaintext messages read: 0, messages modified: 0
+16:11:51.325 +    7.2ms [BOB    ] connection ended: peer closed the connection during the handshake (waiting for 'finish')
+16:11:51.326 +    8.2ms [RESULT ] Bob received 0 message(s): []
+16:11:51.327 +    8.6ms [RESULT ] Mallory read 0 plaintext message(s), modified 0
+16:11:51.327 +    8.7ms [RESULT ] alerts: Alice=responder's Ed25519 signature does not verify against the pinned key - possible MAN-IN-THE-MIDDLE, handshake aborted | Bob=-
+16:11:51.327 +    8.7ms [RESULT ] expected: Alice detects the bad signature and aborts; nothing is sent
+16:11:51.327 +    8.8ms [RESULT ] verdict : PASS - behaved as expected
+
+====================================================================================================
+SCENARIO 5: Authenticated DH, ciphertext tampering
+====================================================================================================
+16:11:51.327 +    0.4ms [SETUP  ] Scenario 5: Authenticated DH, ciphertext tampering
+16:11:51.328 +    0.5ms [SETUP  ] goal: Show AES-GCM integrity protection
+16:11:51.328 +    0.6ms [SETUP  ] protocol mode=authdh, attack=tamper
+16:11:51.328 +    0.6ms [SETUP  ] Alice identity 7a85:0d2c:4d17:b3df:863c:e885:f6c8:f4a9 (pinned by Bob)
+16:11:51.328 +    0.7ms [SETUP  ] Bob   identity c11f:f182:e5c4:5146:5fc2:6443:11f0:0ea1 (pinned by Alice)
+16:11:51.328 +    0.8ms [SETUP  ] Bob listens on 127.0.0.1:37695; Mallory intercepts on 127.0.0.1:45907
+16:11:51.329 +    1.9ms [ALICE  ] sending HELLO with ephemeral X25519 key c53990bc88dfc333...
+16:11:51.329 +    2.0ms [MALLORY] victim connected from 127.0.0.1:56948; opening connection to real server 127.0.0.1:37695
+16:11:51.331 +    4.0ms [MALLORY] [Alice->Bob] HELLO mode=authdh name=alice eph=c53990bc88dfc333...
+16:11:51.333 +    5.9ms [BOB    ] received HELLO from alice with ephemeral key c53990bc88dfc333...
+16:11:51.334 +    6.6ms [MALLORY] [Bob->Alice] HELLO_ACK mode=authdh name=bob eph=e3338e66086ff63a... +signature
+16:11:51.334 +    7.4ms [ALICE  ] verified bob's Ed25519 signature over the handshake transcript
+16:11:51.335 +    7.7ms [ALICE  ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint 3e0d:f14f:42c8:0c9c:c9ee:0146:d8d8:8f83
+16:11:51.335 +    8.0ms [ALICE  ] secure session with bob established (mode=authdh)
+16:11:51.335 +    8.1ms [ALICE  ] sending: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.335 +    8.1ms [MALLORY] [Alice->Bob] FINISH
+16:11:51.336 +    8.7ms [MALLORY] [Alice->Bob] ciphertext seq=1 6d84d4d0ee98641282ef45daab3c1d8c70b8d1ea... (67 B) - unreadable
+16:11:51.336 +    8.7ms [MALLORY] TAMPER: flipped 1 bit of message seq=1 before forwarding
+16:11:51.336 +    8.9ms [BOB    ] verified alice's Ed25519 signature over the handshake transcript
+16:11:51.336 +    9.2ms [BOB    ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint 3e0d:f14f:42c8:0c9c:c9ee:0146:d8d8:8f83
+16:11:51.336 +    9.3ms [BOB    ] secure session with alice established (mode=authdh)
+16:11:51.376 +   49.1ms [BOB    ] !!! SECURITY ALERT: AES-GCM authentication tag mismatch on message 1 - message was TAMPERED with, session closed
+16:11:51.376 +   49.2ms [MALLORY] [Bob->Alice] ERROR
+16:11:51.377 +   49.8ms [ALICE  ] !!! SECURITY ALERT: peer aborted: AES-GCM authentication tag mismatch on message 1 - message was TAMPERED with, session closed
+16:11:51.377 +   50.0ms [MALLORY] [Alice->Bob] BYE
+16:11:51.377 +   50.4ms [MALLORY] [Bob->Alice] BYE
+16:11:51.378 +   51.2ms [MALLORY] done. plaintext messages read: 0, messages modified: 0
+16:11:51.378 +   51.5ms [RESULT ] session fingerprints: Alice 3e0d:f14f:42c8:0c9c:c9ee:0146:d8d8:8f83 | Bob 3e0d:f14f:42c8:0c9c:c9ee:0146:d8d8:8f83 -> MATCH
+16:11:51.379 +   51.7ms [RESULT ] Bob received 0 message(s): []
+16:11:51.379 +   51.9ms [RESULT ] Mallory read 0 plaintext message(s), modified 0
+16:11:51.379 +   51.9ms [RESULT ] alerts: Alice=peer aborted: AES-GCM authentication tag mismatch on message 1 - message was TAMPERED with, session closed | Bob=AES-GCM authentication tag mismatch on message 1 - message was TAMPERED with, session closed
+16:11:51.379 +   52.0ms [RESULT ] expected: Bob detects the tag mismatch and drops the message
+16:11:51.379 +   52.1ms [RESULT ] verdict : PASS - behaved as expected
+
+====================================================================================================
+SCENARIO 6: Authenticated DH, replay attack
+====================================================================================================
+16:11:51.380 +    0.6ms [SETUP  ] Scenario 6: Authenticated DH, replay attack
+16:11:51.380 +    0.8ms [SETUP  ] goal: Show sequence-number replay protection
+16:11:51.380 +    0.8ms [SETUP  ] protocol mode=authdh, attack=replay
+16:11:51.380 +    0.9ms [SETUP  ] Alice identity cd92:4731:93cb:1318:3a95:8885:5f23:5844 (pinned by Bob)
+16:11:51.380 +    1.0ms [SETUP  ] Bob   identity e63d:c6e3:7b4e:798c:ea35:f29d:4f70:d672 (pinned by Alice)
+16:11:51.380 +    1.1ms [SETUP  ] Bob listens on 127.0.0.1:58799; Mallory intercepts on 127.0.0.1:60657
+16:11:51.382 +    2.3ms [ALICE  ] sending HELLO with ephemeral X25519 key bed6cc8364535357...
+16:11:51.382 +    2.6ms [MALLORY] victim connected from 127.0.0.1:57996; opening connection to real server 127.0.0.1:58799
+16:11:51.384 +    4.3ms [MALLORY] [Alice->Bob] HELLO mode=authdh name=alice eph=bed6cc8364535357...
+16:11:51.384 +    5.1ms [BOB    ] received HELLO from alice with ephemeral key bed6cc8364535357...
+16:11:51.385 +    5.7ms [MALLORY] [Bob->Alice] HELLO_ACK mode=authdh name=bob eph=fec65ad21c5e274e... +signature
+16:11:51.386 +    6.3ms [ALICE  ] verified bob's Ed25519 signature over the handshake transcript
+16:11:51.386 +    6.6ms [ALICE  ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint 121d:f0ea:a615:f370:ded6:1f0e:3109:c303
+16:11:51.386 +    6.9ms [ALICE  ] secure session with bob established (mode=authdh)
+16:11:51.386 +    7.1ms [ALICE  ] sending: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.386 +    7.0ms [MALLORY] [Alice->Bob] FINISH
+16:11:51.387 +    8.1ms [MALLORY] [Alice->Bob] ciphertext seq=1 e2bfedd65b5066db579b789b52fcce40b62d9a56... (67 B) - unreadable
+16:11:51.388 +    8.8ms [BOB    ] verified alice's Ed25519 signature over the handshake transcript
+16:11:51.389 +    9.4ms [BOB    ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint 121d:f0ea:a615:f370:ded6:1f0e:3109:c303
+16:11:51.389 +    9.4ms [BOB    ] secure session with alice established (mode=authdh)
+16:11:51.388 +    9.1ms [MALLORY] REPLAY: re-sending captured message seq=1 to Bob
+16:11:51.428 +   48.7ms [BOB    ] received: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.428 +   49.0ms [MALLORY] [Bob->Alice] ciphertext seq=1 e48924328c4fa460aed733afe2edbb30ecb9f3d5... (34 B) - unreadable
+16:11:51.428 +   49.0ms [BOB    ] !!! SECURITY ALERT: REPLAYED message detected (seq 1, expected 2) - dropped, session closed
+16:11:51.429 +   49.3ms [MALLORY] [Bob->Alice] ERROR
+16:11:51.429 +   49.5ms [MALLORY] [Bob->Alice] BYE
+16:11:51.430 +   50.5ms [ALICE  ] received: 'OK, got message 1.'
+16:11:51.430 +   50.6ms [ALICE  ] sending: 'Please transfer Rs 5000 to account 1234-5678.'
+16:11:51.430 +   50.7ms [MALLORY] [Alice->Bob] ciphertext seq=2 ebf5496a085ba16965b01ce7d01ff13d2d83d081... (61 B) - unreadable
+16:11:51.430 +   50.8ms [ALICE  ] !!! SECURITY ALERT: peer aborted: REPLAYED message detected (seq 1, expected 2) - dropped, session closed
+16:11:51.430 +   51.2ms [MALLORY] [Alice->Bob] BYE
+16:11:51.431 +   51.6ms [MALLORY] done. plaintext messages read: 0, messages modified: 0
+16:11:51.431 +   51.7ms [RESULT ] session fingerprints: Alice 121d:f0ea:a615:f370:ded6:1f0e:3109:c303 | Bob 121d:f0ea:a615:f370:ded6:1f0e:3109:c303 -> MATCH
+16:11:51.431 +   51.8ms [RESULT ] Bob received 1 message(s): ["Hi Bob, it's Alice. Ready for the transfer details?"]
+16:11:51.431 +   51.9ms [RESULT ] Mallory read 0 plaintext message(s), modified 0
+16:11:51.431 +   52.0ms [RESULT ] alerts: Alice=peer aborted: REPLAYED message detected (seq 1, expected 2) - dropped, session closed | Bob=REPLAYED message detected (seq 1, expected 2) - dropped, session closed
+16:11:51.431 +   52.0ms [RESULT ] expected: Bob accepts message 1 once and rejects the replayed copy
+16:11:51.431 +   52.1ms [RESULT ] verdict : PASS - behaved as expected
+
+====================================================================================================
+SCENARIO 7: Authenticated DH, downgrade to plaintext
+====================================================================================================
+16:11:51.432 +    0.3ms [SETUP  ] Scenario 7: Authenticated DH, downgrade to plaintext
+16:11:51.432 +    0.4ms [SETUP  ] goal: Show downgrade protection
+16:11:51.432 +    0.4ms [SETUP  ] protocol mode=authdh, attack=downgrade
+16:11:51.432 +    0.4ms [SETUP  ] Alice identity 87cc:54a5:62db:4d5e:889c:a24b:3014:f364 (pinned by Bob)
+16:11:51.432 +    0.5ms [SETUP  ] Bob   identity 3fdd:f4da:71e1:822a:c688:6653:81a3:9c3b (pinned by Alice)
+16:11:51.432 +    0.5ms [SETUP  ] Bob listens on 127.0.0.1:37381; Mallory intercepts on 127.0.0.1:56527
+16:11:51.432 +    0.9ms [ALICE  ] sending HELLO with ephemeral X25519 key cb461d5211385696...
+16:11:51.432 +    1.0ms [MALLORY] victim connected from 127.0.0.1:38634; opening connection to real server 127.0.0.1:37381
+16:11:51.433 +    1.5ms [MALLORY] [Alice->Bob] HELLO mode=authdh name=alice eph=cb461d5211385696...
+16:11:51.433 +    1.6ms [MALLORY] DOWNGRADE: rewriting HELLO mode to 'plain' and stripping the key
+16:11:51.433 +    1.9ms [BOB    ] !!! SECURITY ALERT: mode mismatch: we require 'authdh', peer offered 'plain' (possible downgrade)
+16:11:51.434 +    2.0ms [MALLORY] [Bob->Alice] ERROR
+16:11:51.434 +    2.4ms [ALICE  ] !!! SECURITY ALERT: peer aborted: mode mismatch: we require 'authdh', peer offered 'plain' (possible downgrade)
+16:11:51.434 +    2.7ms [MALLORY] done. plaintext messages read: 0, messages modified: 0
+16:11:51.434 +    2.9ms [RESULT ] Bob received 0 message(s): []
+16:11:51.434 +    3.0ms [RESULT ] Mallory read 0 plaintext message(s), modified 0
+16:11:51.435 +    3.0ms [RESULT ] alerts: Alice=peer aborted: mode mismatch: we require 'authdh', peer offered 'plain' (possible downgrade) | Bob=mode mismatch: we require 'authdh', peer offered 'plain' (possible downgrade)
+16:11:51.435 +    3.0ms [RESULT ] expected: Bob refuses the downgraded HELLO; no message is exposed
+16:11:51.435 +    3.0ms [RESULT ] verdict : PASS - behaved as expected
+
+====================================================================================================
+SCENARIO 8: Authenticated DH, passive eavesdropper (normal use)
+====================================================================================================
+16:11:51.435 +    0.2ms [SETUP  ] Scenario 8: Authenticated DH, passive eavesdropper (normal use)
+16:11:51.435 +    0.2ms [SETUP  ] goal: Baseline: the full protocol working normally
+16:11:51.435 +    0.3ms [SETUP  ] protocol mode=authdh, attack=passive
+16:11:51.435 +    0.3ms [SETUP  ] Alice identity 5798:f4de:e376:6119:f858:ea11:80c7:777e (pinned by Bob)
+16:11:51.435 +    0.3ms [SETUP  ] Bob   identity b083:9e64:beda:a991:c20d:d6ce:38cf:82f5 (pinned by Alice)
+16:11:51.435 +    0.4ms [SETUP  ] Bob listens on 127.0.0.1:35111; Mallory intercepts on 127.0.0.1:50205
+16:11:51.435 +    0.8ms [ALICE  ] sending HELLO with ephemeral X25519 key 08280b8dc46b91f3...
+16:11:51.435 +    0.8ms [MALLORY] victim connected from 127.0.0.1:42536; opening connection to real server 127.0.0.1:35111
+16:11:51.436 +    1.3ms [MALLORY] [Alice->Bob] HELLO mode=authdh name=alice eph=08280b8dc46b91f3...
+16:11:51.436 +    1.6ms [BOB    ] received HELLO from alice with ephemeral key 08280b8dc46b91f3...
+16:11:51.437 +    2.0ms [MALLORY] [Bob->Alice] HELLO_ACK mode=authdh name=bob eph=c615f37c6351c116... +signature
+16:11:51.437 +    2.6ms [ALICE  ] verified bob's Ed25519 signature over the handshake transcript
+16:11:51.437 +    2.8ms [ALICE  ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint e9aa:6c03:acb9:2ff4:a052:bd1b:a3a0:3fd3
+16:11:51.438 +    3.0ms [ALICE  ] secure session with bob established (mode=authdh)
+16:11:51.438 +    3.1ms [ALICE  ] sending: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.438 +    3.1ms [MALLORY] [Alice->Bob] FINISH
+16:11:51.438 +    3.6ms [MALLORY] [Alice->Bob] ciphertext seq=1 b92ff6f8782ae9c4438796d32e33cd3b03e46bf6... (67 B) - unreadable
+16:11:51.438 +    3.7ms [BOB    ] verified alice's Ed25519 signature over the handshake transcript
+16:11:51.439 +    4.1ms [BOB    ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint e9aa:6c03:acb9:2ff4:a052:bd1b:a3a0:3fd3
+16:11:51.439 +    4.2ms [BOB    ] secure session with alice established (mode=authdh)
+16:11:51.479 +   44.3ms [BOB    ] received: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.479 +   44.5ms [MALLORY] [Bob->Alice] ciphertext seq=1 f3e1a3af11f98cdd83e7900078bc1b56eba752a4... (34 B) - unreadable
+16:11:51.479 +   44.7ms [ALICE  ] received: 'OK, got message 1.'
+16:11:51.479 +   44.8ms [ALICE  ] sending: 'Please transfer Rs 5000 to account 1234-5678.'
+16:11:51.480 +   44.9ms [MALLORY] [Alice->Bob] ciphertext seq=2 82c2c6307fe2ab11c8b67974d0be870f810b1c17... (61 B) - unreadable
+16:11:51.480 +   45.0ms [BOB    ] received: 'Please transfer Rs 5000 to account 1234-5678.'
+16:11:51.480 +   45.2ms [MALLORY] [Bob->Alice] ciphertext seq=2 8d6f408d765fb6c257420daafa7f74f9d9fc9fb0... (34 B) - unreadable
+16:11:51.480 +   45.5ms [ALICE  ] received: 'OK, got message 2.'
+16:11:51.480 +   45.6ms [ALICE  ] sending: 'Thanks, talk later.'
+16:11:51.480 +   45.8ms [MALLORY] [Alice->Bob] ciphertext seq=3 f1f42d138006563ccae78bcb3fef71935eef9d53... (35 B) - unreadable
+16:11:51.481 +   46.2ms [BOB    ] received: 'Thanks, talk later.'
+16:11:51.481 +   46.2ms [MALLORY] [Bob->Alice] ciphertext seq=3 2845193e42ea67844ced1b7cb5a8e9a380955d0e... (34 B) - unreadable
+16:11:51.481 +   46.4ms [ALICE  ] received: 'OK, got message 3.'
+16:11:51.481 +   46.5ms [MALLORY] [Alice->Bob] BYE
+16:11:51.481 +   46.6ms [BOB    ] peer left the chat
+16:11:51.481 +   46.8ms [MALLORY] [Bob->Alice] BYE
+16:11:51.482 +   47.0ms [MALLORY] done. plaintext messages read: 0, messages modified: 0
+16:11:51.482 +   47.1ms [RESULT ] session fingerprints: Alice e9aa:6c03:acb9:2ff4:a052:bd1b:a3a0:3fd3 | Bob e9aa:6c03:acb9:2ff4:a052:bd1b:a3a0:3fd3 -> MATCH
+16:11:51.482 +   47.2ms [RESULT ] Bob received 3 message(s): ["Hi Bob, it's Alice. Ready for the transfer details?", 'Please transfer Rs 5000 to account 1234-5678.', 'Thanks, talk later.']
+16:11:51.482 +   47.2ms [RESULT ] Mallory read 0 plaintext message(s), modified 0
+16:11:51.482 +   47.2ms [RESULT ] expected: All messages delivered; Mallory reads nothing; session fingerprints match
+16:11:51.482 +   47.2ms [RESULT ] verdict : PASS - behaved as expected
+
+# SecureChat scenario results
+
+Run at 2026-12-01T16:11:51 on victus (Linux 7.0.0-44-generic, Python 3.14.4)
+
+| # | Scenario | Mode | Attack | Mallory read | Modified | Alert raised | Expected behaviour | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| 1 | No encryption, passive eavesdropper | plain | passive | 6 | 0 | none | Mallory reads every message (confidentiality broken) | PASS |
+| 2 | Unauthenticated DH + AES-GCM, passive eavesdropper | dh | passive | 0 | 0 | none | Mallory sees only ciphertext; Bob gets all 3 messages | PASS |
+| 3 | Unauthenticated DH, active key-swap MITM | dh | keyswap | 6 | 1 | none | Mallory decrypts everything and changes the account number; nobody notices | PASS |
+| 4 | Authenticated DH (Ed25519), active key-swap MITM | authdh | keyswap | 0 | 0 | Alice | Alice detects the bad signature and aborts; nothing is sent | PASS |
+| 5 | Authenticated DH, ciphertext tampering | authdh | tamper | 0 | 0 | Bob + Alice | Bob detects the tag mismatch and drops the message | PASS |
+| 6 | Authenticated DH, replay attack | authdh | replay | 0 | 0 | Bob + Alice | Bob accepts message 1 once and rejects the replayed copy | PASS |
+| 7 | Authenticated DH, downgrade to plaintext | authdh | downgrade | 0 | 0 | Bob + Alice | Bob refuses the downgraded HELLO; no message is exposed | PASS |
+| 8 | Authenticated DH, passive eavesdropper (normal use) | authdh | passive | 0 | 0 | none | All messages delivered; Mallory reads nothing; session fingerprints match | PASS |
+
+8/8 scenarios behaved as expected.
+
+---- [3/4] Benchmarks and analysis ----
+environment: {'timestamp': '2026-12-01T16:11:51', 'host': 'victus', 'os': 'Linux 7.0.0-44-generic', 'cpu': 'Intel(R) Core(TM) 5 210H', 'python': '3.14.4', 'cryptography': '50.0.2'}
+running B1 key establishment ...
+running B2 signatures ...
+running B3 AEAD throughput ...
+running B4 handshake latency ...
+running B5 avalanche ...
+running B6 message overhead ...
+# SecureChat benchmark results
+
+Run 2026-12-01T16:11:51 on Intel(R) Core(TM) 5 210H, Linux 7.0.0-44-generic, Python 3.14.4, cryptography 50.0.2
+
+## B1 Key establishment (median of n runs, both parties)
+
+| Method | median ms | p95 ms | n |
+|---|---|---|---|
+| X25519 ECDH | 0.1111 | 0.1192 | 500 |
+| ECDH P-256 | 0.1465 | 0.1577 | 300 |
+| RSA-2048 transport | 0.5244 | 0.5412 | 200 |
+| RSA-2048 keygen | 35.5287 | 63.3151 | 15 |
+| RSA-3072 transport | 1.5907 | 1.8094 | 200 |
+| RSA-3072 keygen | 143.1462 | 202.7008 | 6 |
+
+## B2 Signatures
+
+| Algorithm | sign ms | verify ms | public key B | signature B |
+|---|---|---|---|---|
+| Ed25519 | 0.0267 | 0.0884 | 32 | 64 |
+| ECDSA P-256 | 0.0215 | 0.0691 | 33 | 72 |
+| RSA-2048 PSS | 0.5046 | 0.0262 | 294 | 256 |
+
+## B3 AEAD throughput (MB/s)
+
+| size B | AES-256-GCM | ChaCha20-Poly1305 |
+|---|---|---|
+| 64 | 119.0 | 84.5 |
+| 256 | 452.3 | 275.9 |
+| 1024 | 1414.4 | 838.7 |
+| 4096 | 3197.5 | 1541.0 |
+| 16384 | 4841.6 | 2005.5 |
+| 65536 | 5401.9 | 2135.6 |
+| 262144 | 5513.1 | 2165.7 |
+| 1048576 | 5373.9 | 2144.3 |
+
+## B4 Handshake latency over loopback TCP
+
+| mode | median ms | p95 ms | n |
+|---|---|---|---|
+| plain | 0.342 | 0.805 | 400 |
+| dh | 1.039 | 2.124 | 400 |
+| authdh | 1.472 | 3.106 | 400 |
+
+## B5 Avalanche (AES-256-GCM, 1000 trials)
+
+- 1-bit key change -> 50.08% of ciphertext bits change (sd 2.28)
+- 1-bit plaintext change -> 1.00 ciphertext bit(s) change (max 1): CTR mode is malleable
+- 1-bit plaintext change -> 49.94% of GCM tag bits change: the tag detects it
+
+## B6 Wire overhead per message
+
+| plaintext B | plain frame B | encrypted frame B | overhead B |
+|---|---|---|---|
+| 1 | 37 | 58 | 21 |
+| 16 | 52 | 78 | 26 |
+| 64 | 100 | 142 | 42 |
+| 256 | 292 | 398 | 106 |
+| 1024 | 1060 | 1422 | 362 |
+
+Total benchmark time: 6.7 s
+
+---- [4/4] Rendering console figures from the real logs ----
+diagrams written to /home/alan/Projects/CNS/evidence/figures
+
+---- Integrity manifest ----
+files hashed: 42
+finished: 2026-12-01 16:12:05 IST

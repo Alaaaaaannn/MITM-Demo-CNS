@@ -1,0 +1,19 @@
+16:11:51.432 +    0.3ms [SETUP  ] Scenario 7: Authenticated DH, downgrade to plaintext
+16:11:51.432 +    0.4ms [SETUP  ] goal: Show downgrade protection
+16:11:51.432 +    0.4ms [SETUP  ] protocol mode=authdh, attack=downgrade
+16:11:51.432 +    0.4ms [SETUP  ] Alice identity 87cc:54a5:62db:4d5e:889c:a24b:3014:f364 (pinned by Bob)
+16:11:51.432 +    0.5ms [SETUP  ] Bob   identity 3fdd:f4da:71e1:822a:c688:6653:81a3:9c3b (pinned by Alice)
+16:11:51.432 +    0.5ms [SETUP  ] Bob listens on 127.0.0.1:37381; Mallory intercepts on 127.0.0.1:56527
+16:11:51.432 +    0.9ms [ALICE  ] sending HELLO with ephemeral X25519 key cb461d5211385696...
+16:11:51.432 +    1.0ms [MALLORY] victim connected from 127.0.0.1:38634; opening connection to real server 127.0.0.1:37381
+16:11:51.433 +    1.5ms [MALLORY] [Alice->Bob] HELLO mode=authdh name=alice eph=cb461d5211385696...
+16:11:51.433 +    1.6ms [MALLORY] DOWNGRADE: rewriting HELLO mode to 'plain' and stripping the key
+16:11:51.433 +    1.9ms [BOB    ] !!! SECURITY ALERT: mode mismatch: we require 'authdh', peer offered 'plain' (possible downgrade)
+16:11:51.434 +    2.0ms [MALLORY] [Bob->Alice] ERROR
+16:11:51.434 +    2.4ms [ALICE  ] !!! SECURITY ALERT: peer aborted: mode mismatch: we require 'authdh', peer offered 'plain' (possible downgrade)
+16:11:51.434 +    2.7ms [MALLORY] done. plaintext messages read: 0, messages modified: 0
+16:11:51.434 +    2.9ms [RESULT ] Bob received 0 message(s): []
+16:11:51.434 +    3.0ms [RESULT ] Mallory read 0 plaintext message(s), modified 0
+16:11:51.435 +    3.0ms [RESULT ] alerts: Alice=peer aborted: mode mismatch: we require 'authdh', peer offered 'plain' (possible downgrade) | Bob=mode mismatch: we require 'authdh', peer offered 'plain' (possible downgrade)
+16:11:51.435 +    3.0ms [RESULT ] expected: Bob refuses the downgraded HELLO; no message is exposed
+16:11:51.435 +    3.0ms [RESULT ] verdict : PASS - behaved as expected

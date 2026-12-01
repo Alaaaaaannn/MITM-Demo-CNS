@@ -1,0 +1,41 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.4, pytest-9.2.0, pluggy-1.7.0 -- /home/alan/Projects/CNS/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/alan/Projects/CNS
+configfile: pytest.ini
+testpaths: tests
+collecting ... collected 30 items
+
+tests/test_attacks.py::test_scenario_behaves_as_expected[s1-plain-passive] PASSED [  3%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s2-dh-passive] PASSED [  6%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s3-dh-keyswap] PASSED [ 10%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s4-authdh-keyswap] PASSED [ 13%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s5-authdh-tamper] PASSED [ 16%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s6-authdh-replay] PASSED [ 20%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s7-authdh-downgrade] PASSED [ 23%]
+tests/test_attacks.py::test_scenario_behaves_as_expected[s8-authdh-passive] PASSED [ 26%]
+tests/test_crypto_core.py::test_base64_roundtrip PASSED                  [ 30%]
+tests/test_crypto_core.py::test_fingerprint_format_and_determinism PASSED [ 33%]
+tests/test_crypto_core.py::test_x25519_both_sides_agree PASSED           [ 36%]
+tests/test_crypto_core.py::test_x25519_rejects_low_order_point PASSED    [ 40%]
+tests/test_crypto_core.py::test_ed25519_sign_verify_and_reject PASSED    [ 43%]
+tests/test_crypto_core.py::test_identity_save_load PASSED                [ 46%]
+tests/test_crypto_core.py::test_transcript_hash_is_unambiguous PASSED    [ 50%]
+tests/test_crypto_core.py::test_session_keys_are_distinct_and_bound_to_transcript PASSED [ 53%]
+tests/test_crypto_core.py::test_aes_gcm_roundtrip_and_tamper_detection PASSED [ 56%]
+tests/test_crypto_core.py::test_aes_gcm_binds_sequence_number_and_direction PASSED [ 60%]
+tests/test_crypto_core.py::test_nonces_unique_per_sequence PASSED        [ 63%]
+tests/test_session.py::test_handshake_and_bidirectional_messages[plain] PASSED [ 66%]
+tests/test_session.py::test_handshake_and_bidirectional_messages[dh] PASSED [ 70%]
+tests/test_session.py::test_handshake_and_bidirectional_messages[authdh] PASSED [ 73%]
+tests/test_session.py::test_authdh_requires_keys PASSED                  [ 76%]
+tests/test_session.py::test_authdh_wrong_pinned_key_is_rejected PASSED   [ 80%]
+tests/test_session.py::test_responder_rejects_unknown_initiator PASSED   [ 83%]
+tests/test_session.py::test_mode_mismatch_detected PASSED                [ 86%]
+tests/test_session.py::test_ciphertext_never_contains_plaintext PASSED   [ 90%]
+tests/test_session.py::test_send_before_handshake_fails PASSED           [ 93%]
+tests/test_session.py::test_replayed_frame_rejected PASSED               [ 96%]
+tests/test_session.py::test_message_gap_rejected PASSED                  [100%]
+
+----- generated xml file: /home/alan/Projects/CNS/evidence/tests/junit.xml -----
+============================== 30 passed in 0.58s ==============================

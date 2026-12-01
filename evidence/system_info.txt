@@ -1,0 +1,13 @@
+date        : 2026-12-01T16:11:49+05:30
+host        : victus
+user        : alan
+kernel      : Linux 7.0.0-44-generic x86_64
+os          : Ubuntu 26.04.1 LTS
+cpu         : Intel(R) Core(TM) 5 210H
+python      : Python 3.14.4
+packages    :
+  cffi==2.1.1
+  cryptography==50.0.2
+  matplotlib==3.11.2
+  pytest==9.2.0
+openssl     : OpenSSL 4.0.3 29 Sep 2026

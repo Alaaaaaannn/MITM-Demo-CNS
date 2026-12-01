@@ -1,0 +1,12 @@
+tests/test_session.py::test_handshake_and_bidirectional_messages[authdh] PASSED [ 73%]
+tests/test_session.py::test_authdh_requires_keys PASSED                  [ 76%]
+tests/test_session.py::test_authdh_wrong_pinned_key_is_rejected PASSED   [ 80%]
+tests/test_session.py::test_responder_rejects_unknown_initiator PASSED   [ 83%]
+tests/test_session.py::test_mode_mismatch_detected PASSED                [ 86%]
+tests/test_session.py::test_ciphertext_never_contains_plaintext PASSED   [ 90%]
+tests/test_session.py::test_send_before_handshake_fails PASSED           [ 93%]
+tests/test_session.py::test_replayed_frame_rejected PASSED               [ 96%]
+tests/test_session.py::test_message_gap_rejected PASSED                  [100%]
+
+----- generated xml file: /home/alan/Projects/CNS/evidence/tests/junit.xml -----
+============================== 30 passed in 0.58s ==============================

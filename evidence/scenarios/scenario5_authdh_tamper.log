@@ -1,0 +1,33 @@
+16:11:51.327 +    0.4ms [SETUP  ] Scenario 5: Authenticated DH, ciphertext tampering
+16:11:51.328 +    0.5ms [SETUP  ] goal: Show AES-GCM integrity protection
+16:11:51.328 +    0.6ms [SETUP  ] protocol mode=authdh, attack=tamper
+16:11:51.328 +    0.6ms [SETUP  ] Alice identity 7a85:0d2c:4d17:b3df:863c:e885:f6c8:f4a9 (pinned by Bob)
+16:11:51.328 +    0.7ms [SETUP  ] Bob   identity c11f:f182:e5c4:5146:5fc2:6443:11f0:0ea1 (pinned by Alice)
+16:11:51.328 +    0.8ms [SETUP  ] Bob listens on 127.0.0.1:37695; Mallory intercepts on 127.0.0.1:45907
+16:11:51.329 +    1.9ms [ALICE  ] sending HELLO with ephemeral X25519 key c53990bc88dfc333...
+16:11:51.329 +    2.0ms [MALLORY] victim connected from 127.0.0.1:56948; opening connection to real server 127.0.0.1:37695
+16:11:51.331 +    4.0ms [MALLORY] [Alice->Bob] HELLO mode=authdh name=alice eph=c53990bc88dfc333...
+16:11:51.333 +    5.9ms [BOB    ] received HELLO from alice with ephemeral key c53990bc88dfc333...
+16:11:51.334 +    6.6ms [MALLORY] [Bob->Alice] HELLO_ACK mode=authdh name=bob eph=e3338e66086ff63a... +signature
+16:11:51.334 +    7.4ms [ALICE  ] verified bob's Ed25519 signature over the handshake transcript
+16:11:51.335 +    7.7ms [ALICE  ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint 3e0d:f14f:42c8:0c9c:c9ee:0146:d8d8:8f83
+16:11:51.335 +    8.0ms [ALICE  ] secure session with bob established (mode=authdh)
+16:11:51.335 +    8.1ms [ALICE  ] sending: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.335 +    8.1ms [MALLORY] [Alice->Bob] FINISH
+16:11:51.336 +    8.7ms [MALLORY] [Alice->Bob] ciphertext seq=1 6d84d4d0ee98641282ef45daab3c1d8c70b8d1ea... (67 B) - unreadable
+16:11:51.336 +    8.7ms [MALLORY] TAMPER: flipped 1 bit of message seq=1 before forwarding
+16:11:51.336 +    8.9ms [BOB    ] verified alice's Ed25519 signature over the handshake transcript
+16:11:51.336 +    9.2ms [BOB    ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint 3e0d:f14f:42c8:0c9c:c9ee:0146:d8d8:8f83
+16:11:51.336 +    9.3ms [BOB    ] secure session with alice established (mode=authdh)
+16:11:51.376 +   49.1ms [BOB    ] !!! SECURITY ALERT: AES-GCM authentication tag mismatch on message 1 - message was TAMPERED with, session closed
+16:11:51.376 +   49.2ms [MALLORY] [Bob->Alice] ERROR
+16:11:51.377 +   49.8ms [ALICE  ] !!! SECURITY ALERT: peer aborted: AES-GCM authentication tag mismatch on message 1 - message was TAMPERED with, session closed
+16:11:51.377 +   50.0ms [MALLORY] [Alice->Bob] BYE
+16:11:51.377 +   50.4ms [MALLORY] [Bob->Alice] BYE
+16:11:51.378 +   51.2ms [MALLORY] done. plaintext messages read: 0, messages modified: 0
+16:11:51.378 +   51.5ms [RESULT ] session fingerprints: Alice 3e0d:f14f:42c8:0c9c:c9ee:0146:d8d8:8f83 | Bob 3e0d:f14f:42c8:0c9c:c9ee:0146:d8d8:8f83 -> MATCH
+16:11:51.379 +   51.7ms [RESULT ] Bob received 0 message(s): []
+16:11:51.379 +   51.9ms [RESULT ] Mallory read 0 plaintext message(s), modified 0
+16:11:51.379 +   51.9ms [RESULT ] alerts: Alice=peer aborted: AES-GCM authentication tag mismatch on message 1 - message was TAMPERED with, session closed | Bob=AES-GCM authentication tag mismatch on message 1 - message was TAMPERED with, session closed
+16:11:51.379 +   52.0ms [RESULT ] expected: Bob detects the tag mismatch and drops the message
+16:11:51.379 +   52.1ms [RESULT ] verdict : PASS - behaved as expected

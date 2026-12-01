@@ -1,0 +1,41 @@
+16:11:51.264 +    0.3ms [SETUP  ] Scenario 3: Unauthenticated DH, active key-swap MITM
+16:11:51.264 +    0.4ms [SETUP  ] goal: Show the classic Diffie-Hellman man-in-the-middle
+16:11:51.264 +    0.4ms [SETUP  ] protocol mode=dh, attack=keyswap
+16:11:51.265 +    0.5ms [SETUP  ] Bob listens on 127.0.0.1:34041; Mallory intercepts on 127.0.0.1:38891
+16:11:51.265 +    1.1ms [ALICE  ] sending HELLO with ephemeral X25519 key 40601e44e6606969...
+16:11:51.265 +    1.1ms [MALLORY] victim connected from 127.0.0.1:54880; opening connection to real server 127.0.0.1:34041
+16:11:51.265 +    1.4ms [MALLORY] [Alice->Bob] HELLO mode=dh name=alice eph=40601e44e6606969...
+16:11:51.266 +    1.6ms [MALLORY] KEYSWAP: replacing Alice's ephemeral key with Mallory's 718e6e6c514098f1...
+16:11:51.266 +    1.7ms [BOB    ] received HELLO from alice with ephemeral key 718e6e6c514098f1...
+16:11:51.266 +    1.9ms [MALLORY] [Bob->Alice] HELLO_ACK mode=dh name=bob eph=4d3391b7745b2d95...
+16:11:51.266 +    2.0ms [MALLORY] KEYSWAP: replacing Bob's ephemeral key with Mallory's bb8461ca95149d81...
+16:11:51.266 +    2.4ms [ALICE  ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint db19:5a07:7394:00ad:972f:0e67:bf9b:02a7
+16:11:51.266 +    2.5ms [ALICE  ] secure session with bob established (mode=dh)
+16:11:51.267 +    2.7ms [ALICE  ] sending: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.267 +    2.7ms [BOB    ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint f5d4:24ba:9776:1546:9831:40b0:b388:a6ff
+16:11:51.267 +    2.9ms [BOB    ] secure session with alice established (mode=dh)
+16:11:51.267 +    2.6ms [MALLORY] MITM ESTABLISHED. Alice<->Mallory session db19:5a07:7394:00ad:972f:0e67:bf9b:02a7 | Mallory<->Bob session f5d4:24ba:9776:1546:9831:40b0:b388:a6ff
+16:11:51.267 +    3.2ms [MALLORY] [Alice->Bob] DECRYPTED: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.307 +   43.1ms [BOB    ] received: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.308 +   43.7ms [MALLORY] [Bob->Alice] DECRYPTED: 'OK, got message 1.'
+16:11:51.309 +   45.0ms [ALICE  ] received: 'OK, got message 1.'
+16:11:51.309 +   45.2ms [ALICE  ] sending: 'Please transfer Rs 5000 to account 1234-5678.'
+16:11:51.311 +   47.4ms [MALLORY] [Alice->Bob] DECRYPTED: 'Please transfer Rs 5000 to account 1234-5678.'
+16:11:51.312 +   47.6ms [MALLORY] [Alice->Bob] MODIFIED to: 'Please transfer Rs 5000 to account 9999-0000.'
+16:11:51.312 +   48.1ms [BOB    ] received: 'Please transfer Rs 5000 to account 9999-0000.'
+16:11:51.312 +   48.5ms [MALLORY] [Bob->Alice] DECRYPTED: 'OK, got message 2.'
+16:11:51.314 +   50.0ms [ALICE  ] received: 'OK, got message 2.'
+16:11:51.314 +   50.2ms [ALICE  ] sending: 'Thanks, talk later.'
+16:11:51.314 +   50.5ms [MALLORY] [Alice->Bob] DECRYPTED: 'Thanks, talk later.'
+16:11:51.315 +   50.9ms [BOB    ] received: 'Thanks, talk later.'
+16:11:51.315 +   51.2ms [MALLORY] [Bob->Alice] DECRYPTED: 'OK, got message 3.'
+16:11:51.316 +   51.7ms [ALICE  ] received: 'OK, got message 3.'
+16:11:51.316 +   51.9ms [MALLORY] [Alice->Bob] BYE
+16:11:51.316 +   52.3ms [BOB    ] peer left the chat
+16:11:51.317 +   52.6ms [MALLORY] [Bob->Alice] BYE
+16:11:51.317 +   53.2ms [MALLORY] done. plaintext messages read: 6, messages modified: 1
+16:11:51.318 +   53.6ms [RESULT ] session fingerprints: Alice db19:5a07:7394:00ad:972f:0e67:bf9b:02a7 | Bob f5d4:24ba:9776:1546:9831:40b0:b388:a6ff -> DIFFERENT (a MITM would be visible on comparison)
+16:11:51.318 +   53.7ms [RESULT ] Bob received 3 message(s): ["Hi Bob, it's Alice. Ready for the transfer details?", 'Please transfer Rs 5000 to account 9999-0000.', 'Thanks, talk later.']
+16:11:51.318 +   53.7ms [RESULT ] Mallory read 6 plaintext message(s), modified 1
+16:11:51.318 +   53.8ms [RESULT ] expected: Mallory decrypts everything and changes the account number; nobody notices
+16:11:51.318 +   53.9ms [RESULT ] verdict : PASS - behaved as expected

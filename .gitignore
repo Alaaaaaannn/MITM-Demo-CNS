@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.pytest_cache/
+docs/build/node_modules/
+docs/build/package-lock.json
+keys/*.key

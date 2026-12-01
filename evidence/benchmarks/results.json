@@ -1,0 +1,275 @@
+{
+  "environment": {
+    "timestamp": "2026-12-01T16:11:51",
+    "host": "victus",
+    "os": "Linux 7.0.0-44-generic",
+    "cpu": "Intel(R) Core(TM) 5 210H",
+    "python": "3.14.4",
+    "cryptography": "50.0.2"
+  },
+  "key_establishment": {
+    "X25519 ECDH": {
+      "n": 500,
+      "median_ms": 0.11111950152553618,
+      "mean_ms": 0.11268373796337983,
+      "p95_ms": 0.1191929986816831,
+      "stdev_ms": 0.004571454459879163
+    },
+    "ECDH P-256": {
+      "n": 300,
+      "median_ms": 0.14654549886472523,
+      "mean_ms": 0.1480332133845271,
+      "p95_ms": 0.15770499885547906,
+      "stdev_ms": 0.005595981095583658
+    },
+    "RSA-2048 transport": {
+      "n": 200,
+      "median_ms": 0.5244084986770758,
+      "mean_ms": 0.5333515699203417,
+      "p95_ms": 0.5411610000010114,
+      "stdev_ms": 0.04092892912814007
+    },
+    "RSA-2048 keygen": {
+      "n": 15,
+      "median_ms": 35.52869800114422,
+      "mean_ms": 39.92723620006776,
+      "p95_ms": 63.31511199823581,
+      "stdev_ms": 18.203378024864616
+    },
+    "RSA-3072 transport": {
+      "n": 200,
+      "median_ms": 1.590662999660708,
+      "mean_ms": 1.6294785999889427,
+      "p95_ms": 1.8094299994118046,
+      "stdev_ms": 0.09915203304858809
+    },
+    "RSA-3072 keygen": {
+      "n": 6,
+      "median_ms": 143.14619549804775,
+      "mean_ms": 181.91454450000796,
+      "p95_ms": 202.7008080003725,
+      "stdev_ms": 92.31533131121209
+    }
+  },
+  "signatures": {
+    "Ed25519": {
+      "sign": {
+        "n": 1000,
+        "median_ms": 0.026687499484978616,
+        "mean_ms": 0.026978825986589072,
+        "p95_ms": 0.028628001018660143,
+        "stdev_ms": 0.000964434848129069
+      },
+      "verify": {
+        "n": 1000,
+        "median_ms": 0.08844700278132223,
+        "mean_ms": 0.08890730203711428,
+        "p95_ms": 0.09253900134353898,
+        "stdev_ms": 0.0016706884892524647
+      },
+      "pub_bytes": 32,
+      "sig_bytes": 64
+    },
+    "ECDSA P-256": {
+      "sign": {
+        "n": 1000,
+        "median_ms": 0.021541996829910204,
+        "mean_ms": 0.021705294064304326,
+        "p95_ms": 0.02239099922007881,
+        "stdev_ms": 0.0006761476874248847
+      },
+      "verify": {
+        "n": 1000,
+        "median_ms": 0.0691264995111851,
+        "mean_ms": 0.06973257202480454,
+        "p95_ms": 0.07334499969147146,
+        "stdev_ms": 0.0022489019533451465
+      },
+      "pub_bytes": 33,
+      "sig_bytes": 72
+    },
+    "RSA-2048 PSS": {
+      "sign": {
+        "n": 300,
+        "median_ms": 0.504573499711114,
+        "mean_ms": 0.512417016652762,
+        "p95_ms": 0.5200980012887157,
+        "stdev_ms": 0.03949354872415264
+      },
+      "verify": {
+        "n": 1000,
+        "median_ms": 0.02623650107125286,
+        "mean_ms": 0.027547537934879074,
+        "p95_ms": 0.03980999827035703,
+        "stdev_ms": 0.0037981779825302566
+      },
+      "pub_bytes": 294,
+      "sig_bytes": 256
+    }
+  },
+  "aead": [
+    {
+      "cipher": "AES-256-GCM",
+      "size": 64,
+      "median_ms": 0.0005379988579079509,
+      "MBps": 118.95936033929296
+    },
+    {
+      "cipher": "AES-256-GCM",
+      "size": 256,
+      "median_ms": 0.0005660003807861358,
+      "MBps": 452.296515497805
+    },
+    {
+      "cipher": "AES-256-GCM",
+      "size": 1024,
+      "median_ms": 0.000724001438356936,
+      "MBps": 1414.3618309984122
+    },
+    {
+      "cipher": "AES-256-GCM",
+      "size": 4096,
+      "median_ms": 0.0012810014595743269,
+      "MBps": 3197.498308363434
+    },
+    {
+      "cipher": "AES-256-GCM",
+      "size": 16384,
+      "median_ms": 0.003384000592632219,
+      "MBps": 4841.606717112254
+    },
+    {
+      "cipher": "AES-256-GCM",
+      "size": 65536,
+      "median_ms": 0.012132000847486779,
+      "MBps": 5401.911920701538
+    },
+    {
+      "cipher": "AES-256-GCM",
+      "size": 262144,
+      "median_ms": 0.047549499868182465,
+      "MBps": 5513.075862558388
+    },
+    {
+      "cipher": "AES-256-GCM",
+      "size": 1048576,
+      "median_ms": 0.1951254998857621,
+      "MBps": 5373.854266171759
+    },
+    {
+      "cipher": "ChaCha20-Poly1305",
+      "size": 64,
+      "median_ms": 0.0007570015441160649,
+      "MBps": 84.54408118114407
+    },
+    {
+      "cipher": "ChaCha20-Poly1305",
+      "size": 256,
+      "median_ms": 0.0009279974619857967,
+      "MBps": 275.8628234307802
+    },
+    {
+      "cipher": "ChaCha20-Poly1305",
+      "size": 1024,
+      "median_ms": 0.0012210002751089633,
+      "MBps": 838.6566496953633
+    },
+    {
+      "cipher": "ChaCha20-Poly1305",
+      "size": 4096,
+      "median_ms": 0.0026579982659313828,
+      "MBps": 1541.009282248245
+    },
+    {
+      "cipher": "ChaCha20-Poly1305",
+      "size": 16384,
+      "median_ms": 0.008169499778887257,
+      "MBps": 2005.5083473215561
+    },
+    {
+      "cipher": "ChaCha20-Poly1305",
+      "size": 65536,
+      "median_ms": 0.03068699879804626,
+      "MBps": 2135.6275480472355
+    },
+    {
+      "cipher": "ChaCha20-Poly1305",
+      "size": 262144,
+      "median_ms": 0.1210409991472261,
+      "MBps": 2165.745506455591
+    },
+    {
+      "cipher": "ChaCha20-Poly1305",
+      "size": 1048576,
+      "median_ms": 0.4889985011686804,
+      "MBps": 2144.3337709501343
+    }
+  ],
+  "handshake": {
+    "plain": {
+      "n": 400,
+      "median_ms": 0.34189250072813593,
+      "p95_ms": 0.8053179990383796,
+      "mean_ms": 0.38284184495751106
+    },
+    "dh": {
+      "n": 400,
+      "median_ms": 1.039134498569183,
+      "p95_ms": 2.124397000443423,
+      "mean_ms": 1.0725458974411595
+    },
+    "authdh": {
+      "n": 400,
+      "median_ms": 1.4716679997945903,
+      "p95_ms": 3.106475996901281,
+      "mean_ms": 1.5703376175133599
+    }
+  },
+  "avalanche": {
+    "trials": 1000,
+    "key_flip_ciphertext_bits_changed_pct": {
+      "mean": 50.0794921875,
+      "stdev": 2.281625803471698
+    },
+    "plaintext_flip_ciphertext_bits_changed": {
+      "mean": 1.0,
+      "max": 1
+    },
+    "plaintext_flip_tag_bits_changed_pct": {
+      "mean": 49.93984375,
+      "stdev": 4.362780857609449
+    }
+  },
+  "overhead": [
+    {
+      "plaintext_bytes": 1,
+      "plain_frame": 37,
+      "encrypted_frame": 58,
+      "overhead_bytes": 21
+    },
+    {
+      "plaintext_bytes": 16,
+      "plain_frame": 52,
+      "encrypted_frame": 78,
+      "overhead_bytes": 26
+    },
+    {
+      "plaintext_bytes": 64,
+      "plain_frame": 100,
+      "encrypted_frame": 142,
+      "overhead_bytes": 42
+    },
+    {
+      "plaintext_bytes": 256,
+      "plain_frame": 292,
+      "encrypted_frame": 398,
+      "overhead_bytes": 106
+    },
+    {
+      "plaintext_bytes": 1024,
+      "plain_frame": 1060,
+      "encrypted_frame": 1422,
+      "overhead_bytes": 362
+    }
+  ]
+}

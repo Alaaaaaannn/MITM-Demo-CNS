@@ -1,0 +1,188 @@
+[
+  {
+    "scenario": 1,
+    "title": "No encryption, passive eavesdropper",
+    "mode": "plain",
+    "attack": "passive",
+    "expected": "Mallory reads every message (confidentiality broken)",
+    "passed": true,
+    "bob_received": [
+      "Hi Bob, it's Alice. Ready for the transfer details?",
+      "Please transfer Rs 5000 to account 1234-5678.",
+      "Thanks, talk later."
+    ],
+    "alice_received": [
+      "OK, got message 1.",
+      "OK, got message 2.",
+      "OK, got message 3."
+    ],
+    "alice_alert": "",
+    "bob_alert": "",
+    "mallory_read": [
+      "Hi Bob, it's Alice. Ready for the transfer details?",
+      "OK, got message 1.",
+      "Please transfer Rs 5000 to account 1234-5678.",
+      "OK, got message 2.",
+      "Thanks, talk later.",
+      "OK, got message 3."
+    ],
+    "mallory_modified": 0,
+    "alice_fp": "",
+    "bob_fp": "",
+    "handshake_ms": 1.8218919976789039
+  },
+  {
+    "scenario": 2,
+    "title": "Unauthenticated DH + AES-GCM, passive eavesdropper",
+    "mode": "dh",
+    "attack": "passive",
+    "expected": "Mallory sees only ciphertext; Bob gets all 3 messages",
+    "passed": true,
+    "bob_received": [
+      "Hi Bob, it's Alice. Ready for the transfer details?",
+      "Please transfer Rs 5000 to account 1234-5678.",
+      "Thanks, talk later."
+    ],
+    "alice_received": [
+      "OK, got message 1.",
+      "OK, got message 2.",
+      "OK, got message 3."
+    ],
+    "alice_alert": "",
+    "bob_alert": "",
+    "mallory_read": [],
+    "mallory_modified": 0,
+    "alice_fp": "6064:9e61:3a40:8807:1aed:b1c4:a9ef:f118",
+    "bob_fp": "6064:9e61:3a40:8807:1aed:b1c4:a9ef:f118",
+    "handshake_ms": 12.975063000340015
+  },
+  {
+    "scenario": 3,
+    "title": "Unauthenticated DH, active key-swap MITM",
+    "mode": "dh",
+    "attack": "keyswap",
+    "expected": "Mallory decrypts everything and changes the account number; nobody notices",
+    "passed": true,
+    "bob_received": [
+      "Hi Bob, it's Alice. Ready for the transfer details?",
+      "Please transfer Rs 5000 to account 9999-0000.",
+      "Thanks, talk later."
+    ],
+    "alice_received": [
+      "OK, got message 1.",
+      "OK, got message 2.",
+      "OK, got message 3."
+    ],
+    "alice_alert": "",
+    "bob_alert": "",
+    "mallory_read": [
+      "Hi Bob, it's Alice. Ready for the transfer details?",
+      "OK, got message 1.",
+      "Please transfer Rs 5000 to account 1234-5678.",
+      "OK, got message 2.",
+      "Thanks, talk later.",
+      "OK, got message 3."
+    ],
+    "mallory_modified": 1,
+    "alice_fp": "db19:5a07:7394:00ad:972f:0e67:bf9b:02a7",
+    "bob_fp": "f5d4:24ba:9776:1546:9831:40b0:b388:a6ff",
+    "handshake_ms": 1.7303299973718822
+  },
+  {
+    "scenario": 4,
+    "title": "Authenticated DH (Ed25519), active key-swap MITM",
+    "mode": "authdh",
+    "attack": "keyswap",
+    "expected": "Alice detects the bad signature and aborts; nothing is sent",
+    "passed": true,
+    "bob_received": [],
+    "alice_received": [],
+    "alice_alert": "responder's Ed25519 signature does not verify against the pinned key - possible MAN-IN-THE-MIDDLE, handshake aborted",
+    "bob_alert": "",
+    "mallory_read": [],
+    "mallory_modified": 0,
+    "alice_fp": "",
+    "bob_fp": "",
+    "handshake_ms": 0.0
+  },
+  {
+    "scenario": 5,
+    "title": "Authenticated DH, ciphertext tampering",
+    "mode": "authdh",
+    "attack": "tamper",
+    "expected": "Bob detects the tag mismatch and drops the message",
+    "passed": true,
+    "bob_received": [],
+    "alice_received": [],
+    "alice_alert": "peer aborted: AES-GCM authentication tag mismatch on message 1 - message was TAMPERED with, session closed",
+    "bob_alert": "AES-GCM authentication tag mismatch on message 1 - message was TAMPERED with, session closed",
+    "mallory_read": [],
+    "mallory_modified": 0,
+    "alice_fp": "3e0d:f14f:42c8:0c9c:c9ee:0146:d8d8:8f83",
+    "bob_fp": "3e0d:f14f:42c8:0c9c:c9ee:0146:d8d8:8f83",
+    "handshake_ms": 6.464607999077998
+  },
+  {
+    "scenario": 6,
+    "title": "Authenticated DH, replay attack",
+    "mode": "authdh",
+    "attack": "replay",
+    "expected": "Bob accepts message 1 once and rejects the replayed copy",
+    "passed": true,
+    "bob_received": [
+      "Hi Bob, it's Alice. Ready for the transfer details?"
+    ],
+    "alice_received": [
+      "OK, got message 1."
+    ],
+    "alice_alert": "peer aborted: REPLAYED message detected (seq 1, expected 2) - dropped, session closed",
+    "bob_alert": "REPLAYED message detected (seq 1, expected 2) - dropped, session closed",
+    "mallory_read": [],
+    "mallory_modified": 0,
+    "alice_fp": "121d:f0ea:a615:f370:ded6:1f0e:3109:c303",
+    "bob_fp": "121d:f0ea:a615:f370:ded6:1f0e:3109:c303",
+    "handshake_ms": 4.973547998815775
+  },
+  {
+    "scenario": 7,
+    "title": "Authenticated DH, downgrade to plaintext",
+    "mode": "authdh",
+    "attack": "downgrade",
+    "expected": "Bob refuses the downgraded HELLO; no message is exposed",
+    "passed": true,
+    "bob_received": [],
+    "alice_received": [],
+    "alice_alert": "peer aborted: mode mismatch: we require 'authdh', peer offered 'plain' (possible downgrade)",
+    "bob_alert": "mode mismatch: we require 'authdh', peer offered 'plain' (possible downgrade)",
+    "mallory_read": [],
+    "mallory_modified": 0,
+    "alice_fp": "",
+    "bob_fp": "",
+    "handshake_ms": 0.0
+  },
+  {
+    "scenario": 8,
+    "title": "Authenticated DH, passive eavesdropper (normal use)",
+    "mode": "authdh",
+    "attack": "passive",
+    "expected": "All messages delivered; Mallory reads nothing; session fingerprints match",
+    "passed": true,
+    "bob_received": [
+      "Hi Bob, it's Alice. Ready for the transfer details?",
+      "Please transfer Rs 5000 to account 1234-5678.",
+      "Thanks, talk later."
+    ],
+    "alice_received": [
+      "OK, got message 1.",
+      "OK, got message 2.",
+      "OK, got message 3."
+    ],
+    "alice_alert": "",
+    "bob_alert": "",
+    "mallory_read": [],
+    "mallory_modified": 0,
+    "alice_fp": "e9aa:6c03:acb9:2ff4:a052:bd1b:a3a0:3fd3",
+    "bob_fp": "e9aa:6c03:acb9:2ff4:a052:bd1b:a3a0:3fd3",
+    "handshake_ms": 2.407140000286745
+  }
+]

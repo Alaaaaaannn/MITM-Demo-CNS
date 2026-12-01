@@ -1,0 +1,23 @@
+16:11:51.318 +    0.4ms [SETUP  ] Scenario 4: Authenticated DH (Ed25519), active key-swap MITM
+16:11:51.319 +    0.6ms [SETUP  ] goal: Show that signed handshakes defeat the MITM
+16:11:51.319 +    0.6ms [SETUP  ] protocol mode=authdh, attack=keyswap
+16:11:51.319 +    0.7ms [SETUP  ] Alice identity a65a:e1eb:b76b:272e:41cc:e728:c94a:af34 (pinned by Bob)
+16:11:51.319 +    0.7ms [SETUP  ] Bob   identity 52d5:8b0a:ff80:3355:9dc6:aa20:af0f:7afa (pinned by Alice)
+16:11:51.319 +    0.9ms [SETUP  ] Bob listens on 127.0.0.1:44199; Mallory intercepts on 127.0.0.1:48047
+16:11:51.320 +    1.9ms [ALICE  ] sending HELLO with ephemeral X25519 key 5d9b8d5303f7aeca...
+16:11:51.320 +    2.2ms [MALLORY] victim connected from 127.0.0.1:40120; opening connection to real server 127.0.0.1:44199
+16:11:51.320 +    2.5ms [MALLORY] [Alice->Bob] HELLO mode=authdh name=alice eph=5d9b8d5303f7aeca...
+16:11:51.321 +    3.0ms [MALLORY] KEYSWAP: replacing Alice's ephemeral key with Mallory's 5e7786de9ddf39be...
+16:11:51.322 +    3.6ms [BOB    ] received HELLO from alice with ephemeral key 5e7786de9ddf39be...
+16:11:51.323 +    4.6ms [MALLORY] [Bob->Alice] HELLO_ACK mode=authdh name=bob eph=18778664d4ffae17... +signature
+16:11:51.323 +    4.8ms [MALLORY] Bob's HELLO_ACK is signed with his Ed25519 identity key. Mallory cannot produce Bob's signature, so she re-signs the altered transcript with her OWN key and hopes Alice doesn't check
+16:11:51.323 +    5.0ms [MALLORY] KEYSWAP: replacing Bob's ephemeral key with Mallory's a475090ab042cc43...
+16:11:51.324 +    6.3ms [ALICE  ] !!! SECURITY ALERT: responder's Ed25519 signature does not verify against the pinned key - possible MAN-IN-THE-MIDDLE, handshake aborted
+16:11:51.324 +    6.4ms [MALLORY] ATTACK FAILED: Alice rejected the handshake (responder's Ed25519 signature does not verify against the pinned key - possible MAN-IN-THE-MIDDLE, handshake aborted)
+16:11:51.325 +    7.1ms [MALLORY] done. plaintext messages read: 0, messages modified: 0
+16:11:51.325 +    7.2ms [BOB    ] connection ended: peer closed the connection during the handshake (waiting for 'finish')
+16:11:51.326 +    8.2ms [RESULT ] Bob received 0 message(s): []
+16:11:51.327 +    8.6ms [RESULT ] Mallory read 0 plaintext message(s), modified 0
+16:11:51.327 +    8.7ms [RESULT ] alerts: Alice=responder's Ed25519 signature does not verify against the pinned key - possible MAN-IN-THE-MIDDLE, handshake aborted | Bob=-
+16:11:51.327 +    8.7ms [RESULT ] expected: Alice detects the bad signature and aborts; nothing is sent
+16:11:51.327 +    8.8ms [RESULT ] verdict : PASS - behaved as expected

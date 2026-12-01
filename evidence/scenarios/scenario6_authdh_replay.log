@@ -1,0 +1,38 @@
+16:11:51.380 +    0.6ms [SETUP  ] Scenario 6: Authenticated DH, replay attack
+16:11:51.380 +    0.8ms [SETUP  ] goal: Show sequence-number replay protection
+16:11:51.380 +    0.8ms [SETUP  ] protocol mode=authdh, attack=replay
+16:11:51.380 +    0.9ms [SETUP  ] Alice identity cd92:4731:93cb:1318:3a95:8885:5f23:5844 (pinned by Bob)
+16:11:51.380 +    1.0ms [SETUP  ] Bob   identity e63d:c6e3:7b4e:798c:ea35:f29d:4f70:d672 (pinned by Alice)
+16:11:51.380 +    1.1ms [SETUP  ] Bob listens on 127.0.0.1:58799; Mallory intercepts on 127.0.0.1:60657
+16:11:51.382 +    2.3ms [ALICE  ] sending HELLO with ephemeral X25519 key bed6cc8364535357...
+16:11:51.382 +    2.6ms [MALLORY] victim connected from 127.0.0.1:57996; opening connection to real server 127.0.0.1:58799
+16:11:51.384 +    4.3ms [MALLORY] [Alice->Bob] HELLO mode=authdh name=alice eph=bed6cc8364535357...
+16:11:51.384 +    5.1ms [BOB    ] received HELLO from alice with ephemeral key bed6cc8364535357...
+16:11:51.385 +    5.7ms [MALLORY] [Bob->Alice] HELLO_ACK mode=authdh name=bob eph=fec65ad21c5e274e... +signature
+16:11:51.386 +    6.3ms [ALICE  ] verified bob's Ed25519 signature over the handshake transcript
+16:11:51.386 +    6.6ms [ALICE  ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint 121d:f0ea:a615:f370:ded6:1f0e:3109:c303
+16:11:51.386 +    6.9ms [ALICE  ] secure session with bob established (mode=authdh)
+16:11:51.386 +    7.1ms [ALICE  ] sending: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.386 +    7.0ms [MALLORY] [Alice->Bob] FINISH
+16:11:51.387 +    8.1ms [MALLORY] [Alice->Bob] ciphertext seq=1 e2bfedd65b5066db579b789b52fcce40b62d9a56... (67 B) - unreadable
+16:11:51.388 +    8.8ms [BOB    ] verified alice's Ed25519 signature over the handshake transcript
+16:11:51.389 +    9.4ms [BOB    ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint 121d:f0ea:a615:f370:ded6:1f0e:3109:c303
+16:11:51.389 +    9.4ms [BOB    ] secure session with alice established (mode=authdh)
+16:11:51.388 +    9.1ms [MALLORY] REPLAY: re-sending captured message seq=1 to Bob
+16:11:51.428 +   48.7ms [BOB    ] received: "Hi Bob, it's Alice. Ready for the transfer details?"
+16:11:51.428 +   49.0ms [MALLORY] [Bob->Alice] ciphertext seq=1 e48924328c4fa460aed733afe2edbb30ecb9f3d5... (34 B) - unreadable
+16:11:51.428 +   49.0ms [BOB    ] !!! SECURITY ALERT: REPLAYED message detected (seq 1, expected 2) - dropped, session closed
+16:11:51.429 +   49.3ms [MALLORY] [Bob->Alice] ERROR
+16:11:51.429 +   49.5ms [MALLORY] [Bob->Alice] BYE
+16:11:51.430 +   50.5ms [ALICE  ] received: 'OK, got message 1.'
+16:11:51.430 +   50.6ms [ALICE  ] sending: 'Please transfer Rs 5000 to account 1234-5678.'
+16:11:51.430 +   50.7ms [MALLORY] [Alice->Bob] ciphertext seq=2 ebf5496a085ba16965b01ce7d01ff13d2d83d081... (61 B) - unreadable
+16:11:51.430 +   50.8ms [ALICE  ] !!! SECURITY ALERT: peer aborted: REPLAYED message detected (seq 1, expected 2) - dropped, session closed
+16:11:51.430 +   51.2ms [MALLORY] [Alice->Bob] BYE
+16:11:51.431 +   51.6ms [MALLORY] done. plaintext messages read: 0, messages modified: 0
+16:11:51.431 +   51.7ms [RESULT ] session fingerprints: Alice 121d:f0ea:a615:f370:ded6:1f0e:3109:c303 | Bob 121d:f0ea:a615:f370:ded6:1f0e:3109:c303 -> MATCH
+16:11:51.431 +   51.8ms [RESULT ] Bob received 1 message(s): ["Hi Bob, it's Alice. Ready for the transfer details?"]
+16:11:51.431 +   51.9ms [RESULT ] Mallory read 0 plaintext message(s), modified 0
+16:11:51.431 +   52.0ms [RESULT ] alerts: Alice=peer aborted: REPLAYED message detected (seq 1, expected 2) - dropped, session closed | Bob=REPLAYED message detected (seq 1, expected 2) - dropped, session closed
+16:11:51.431 +   52.0ms [RESULT ] expected: Bob accepts message 1 once and rejects the replayed copy
+16:11:51.431 +   52.1ms [RESULT ] verdict : PASS - behaved as expected
