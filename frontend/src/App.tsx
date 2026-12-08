@@ -4,30 +4,14 @@ import {
   Check, ChevronRight, Eye, Fingerprint, KeyRound, Lock, Pause, Play, RotateCcw, ShieldAlert, ShieldCheck,
   SkipForward, Skull, Terminal, User, X, Zap,
 } from "lucide-react";
-import { AnimatedBeam, LogLine, LogViewer, cn, type LogLevel } from "./twentyfirst";
+import { AnimatedBeam, Hi, cn } from "./twentyfirst";
+import { MitmPipeline } from "./components/ui/mitm-pipeline";
+import { AuditLog, PacketStream, RunReport, ScenarioBoard, type Board } from "./components/ui/mitm-blocks";
 import { PHASES, attackResult, derive, parse, type Ev, type Live, type RunResult, type Scenario } from "./lib";
 
 const STEP_MS = 650;
 const EASE = [0.22, 1, 0.36, 1] as const;
 type Status = "idle" | "running" | "playing" | "paused" | "done" | "error";
-
-// ---------- account highlighting ----------
-// Real account: solid green. Mallory's account: red with a warning glyph, so it never relies on colour alone.
-export function Hi({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(/(1234-5678|9999-0000)/).map((part, i) =>
-        part === "1234-5678" ? (
-          <mark key={i} className="whitespace-nowrap rounded-sm bg-ok px-1.5 font-semibold text-ink-950">{part}</mark>
-        ) : part === "9999-0000" ? (
-          <mark key={i} className="whitespace-nowrap rounded-sm bg-bad px-1.5 font-semibold text-white">⚠ {part}</mark>
-        ) : (
-          <React.Fragment key={i}>{part}</React.Fragment>
-        ),
-      )}
-    </>
-  );
-}
 
 // Beam colours carry the link state; the stage also prints it as text.
 const TONES = {
@@ -46,6 +30,8 @@ export default function App() {
   const [status, setStatus] = React.useState<Status>("idle");
   const [speed, setSpeed] = React.useState(1);
   const [err, setErr] = React.useState("");
+  const [board, setBoard] = React.useState<Board>({});
+  const [running, setRunning] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     fetch("/api/scenarios").then((r) => r.json()).then(setList)
@@ -61,11 +47,29 @@ export default function App() {
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const data: RunResult = await r.json();
       await new Promise((ok) => setTimeout(ok, 900)); // let the start-up stage show
-      setRes(data); setEvs(parse(data.log)); setStatus("playing");
+      const parsed = parse(data.log);
+      setRes(data); setEvs(parsed); setStatus("playing");
+      setBoard((b) => ({ ...b, [sel]: { res: data, evs: parsed } }));
     } catch (e) {
       setErr(`Run failed: ${(e as Error).message}`); setStatus("error");
     }
   }, [sel]);
+
+  const runAll = React.useCallback(async () => {
+    setErr("");
+    for (const s of list) {
+      setRunning(s.number);
+      try {
+        const r = await fetch(`/api/run/${s.number}`, { method: "POST" });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const data: RunResult = await r.json();
+        setBoard((b) => ({ ...b, [s.number]: { res: data, evs: parse(data.log) } }));
+      } catch (e) {
+        setErr(`Scenario ${s.number} failed: ${(e as Error).message}`);
+      }
+    }
+    setRunning(null);
+  }, [list]);
 
   const step = React.useCallback(() => {
     if (status !== "paused" && status !== "playing") return;
@@ -129,7 +133,7 @@ export default function App() {
 
           <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_520px] xl:items-start">
             <Stage status={status} evs={evs} cur={cur} last={last} live={live} tone={tone} speed={speed} res={res} />
-            <Timeline shown={shown} total={evs.length} />
+            <AuditLog shown={shown} total={evs.length} />
           </div>
 
           <div className="grid gap-4 lg:grid-cols-3">
@@ -139,6 +143,18 @@ export default function App() {
           </div>
 
           <FingerprintBar a={live.alice.fp} b={live.bob.fp} />
+
+          <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
+            <MitmPipeline tone={tone} active={status === "playing" || status === "running"} last={last} live={live}
+              handshakeMs={status === "done" ? res?.outcome.handshake_ms : undefined} />
+            <RunReport shown={shown} outcome={status === "done" ? res?.outcome : undefined}
+              title={res && scenario ? `Scenario ${scenario.number}: ${scenario.title}` : undefined} />
+          </div>
+
+          <PacketStream shown={shown} />
+
+          <ScenarioBoard list={list} board={board} running={running} sel={sel} pick={pick} onRunAll={runAll}
+            busy={busy || running !== null} />
 
           <Wire wire={res?.wire ?? ""} reveal={status === "done"} />
         </div>
@@ -527,38 +543,7 @@ function FingerprintBar({ a, b }: { a: string; b: string }) {
   );
 }
 
-// ---------- timeline + wire ----------
-const ACTOR_CLS: Record<string, string> = { ALICE: "text-ink-100", BOB: "text-ink-100", MALLORY: "text-red-300", SETUP: "text-ink-400", RESULT: "text-ink-300" };
-
-function level(e: Ev): LogLevel {
-  if (e.kind === "alert") return "error";
-  if (e.kind === "attack" || e.flavor === "mod" || e.flavor === "leak") return "warn";
-  if (e.kind === "ok" || e.kind === "failed") return "success";
-  if (e.actor === "SETUP") return "debug";
-  return "info";
-}
-
-function Timeline({ shown, total }: { shown: Ev[]; total: number }) {
-  return (
-    <section aria-label="Event timeline" className="flex h-[560px] flex-col rounded-xl border border-white/8 bg-ink-900 p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xl font-semibold"><Terminal className="size-5 text-ink-300" />Event timeline</div>
-        <span className="font-mono text-ink-300 tabular-nums">{shown.length}/{total || "–"}</span>
-      </div>
-      <LogViewer className="min-h-0 flex-1 text-[15px]">
-        {shown.length === 0 ? <div className="p-6 text-center text-ink-400">Events appear here while the scenario runs</div> :
-          shown.map((e) => (
-            <LogLine key={e.i} level={level(e)} time={`+${e.ms.toFixed(0)}`}
-              source={<span className={cn("inline-block w-[4.5rem] lowercase", ACTOR_CLS[e.actor])}>{e.actor}</span>}
-              className={e.kind === "alert" || e.kind === "attack" ? "bg-bad/10" : ""}>
-              <Hi text={e.text} />
-            </LogLine>
-          ))}
-      </LogViewer>
-    </section>
-  );
-}
-
+// ---------- wire ----------
 function Wire({ wire, reveal }: { wire: string; reveal: boolean }) {
   const frames = (wire.match(/^## /gm) ?? []).length;
   return (

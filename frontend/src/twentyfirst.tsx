@@ -116,3 +116,22 @@ export function LogLine({ level = "info", time, source, className, children }:
     </motion.div>
   );
 }
+
+// ---------- account highlighting ----------
+// Real account: solid green. Mallory's account: red with a warning glyph, so it never relies on colour alone.
+export function Hi({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(1234-5678|9999-0000)/).map((part, i) =>
+        part === "1234-5678" ? (
+          <mark key={i} className="whitespace-nowrap rounded-sm bg-ok px-1.5 font-semibold text-ink-950">{part}</mark>
+        ) : part === "9999-0000" ? (
+          <mark key={i} className="whitespace-nowrap rounded-sm bg-bad px-1.5 font-semibold text-white">⚠ {part}</mark>
+        ) : (
+          <React.Fragment key={i}>{part}</React.Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
