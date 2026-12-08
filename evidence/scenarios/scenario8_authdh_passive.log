@@ -1,42 +1,42 @@
-16:11:51.435 +    0.2ms [SETUP  ] Scenario 8: Authenticated DH, passive eavesdropper (normal use)
-16:11:51.435 +    0.2ms [SETUP  ] goal: Baseline: the full protocol working normally
-16:11:51.435 +    0.3ms [SETUP  ] protocol mode=authdh, attack=passive
-16:11:51.435 +    0.3ms [SETUP  ] Alice identity 5798:f4de:e376:6119:f858:ea11:80c7:777e (pinned by Bob)
-16:11:51.435 +    0.3ms [SETUP  ] Bob   identity b083:9e64:beda:a991:c20d:d6ce:38cf:82f5 (pinned by Alice)
-16:11:51.435 +    0.4ms [SETUP  ] Bob listens on 127.0.0.1:35111; Mallory intercepts on 127.0.0.1:50205
-16:11:51.435 +    0.8ms [ALICE  ] sending HELLO with ephemeral X25519 key 08280b8dc46b91f3...
-16:11:51.435 +    0.8ms [MALLORY] victim connected from 127.0.0.1:42536; opening connection to real server 127.0.0.1:35111
-16:11:51.436 +    1.3ms [MALLORY] [Alice->Bob] HELLO mode=authdh name=alice eph=08280b8dc46b91f3...
-16:11:51.436 +    1.6ms [BOB    ] received HELLO from alice with ephemeral key 08280b8dc46b91f3...
-16:11:51.437 +    2.0ms [MALLORY] [Bob->Alice] HELLO_ACK mode=authdh name=bob eph=c615f37c6351c116... +signature
-16:11:51.437 +    2.6ms [ALICE  ] verified bob's Ed25519 signature over the handshake transcript
-16:11:51.437 +    2.8ms [ALICE  ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint e9aa:6c03:acb9:2ff4:a052:bd1b:a3a0:3fd3
-16:11:51.438 +    3.0ms [ALICE  ] secure session with bob established (mode=authdh)
-16:11:51.438 +    3.1ms [ALICE  ] sending: "Hi Bob, it's Alice. Ready for the transfer details?"
-16:11:51.438 +    3.1ms [MALLORY] [Alice->Bob] FINISH
-16:11:51.438 +    3.6ms [MALLORY] [Alice->Bob] ciphertext seq=1 b92ff6f8782ae9c4438796d32e33cd3b03e46bf6... (67 B) - unreadable
-16:11:51.438 +    3.7ms [BOB    ] verified alice's Ed25519 signature over the handshake transcript
-16:11:51.439 +    4.1ms [BOB    ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint e9aa:6c03:acb9:2ff4:a052:bd1b:a3a0:3fd3
-16:11:51.439 +    4.2ms [BOB    ] secure session with alice established (mode=authdh)
-16:11:51.479 +   44.3ms [BOB    ] received: "Hi Bob, it's Alice. Ready for the transfer details?"
-16:11:51.479 +   44.5ms [MALLORY] [Bob->Alice] ciphertext seq=1 f3e1a3af11f98cdd83e7900078bc1b56eba752a4... (34 B) - unreadable
-16:11:51.479 +   44.7ms [ALICE  ] received: 'OK, got message 1.'
-16:11:51.479 +   44.8ms [ALICE  ] sending: 'Please transfer Rs 5000 to account 1234-5678.'
-16:11:51.480 +   44.9ms [MALLORY] [Alice->Bob] ciphertext seq=2 82c2c6307fe2ab11c8b67974d0be870f810b1c17... (61 B) - unreadable
-16:11:51.480 +   45.0ms [BOB    ] received: 'Please transfer Rs 5000 to account 1234-5678.'
-16:11:51.480 +   45.2ms [MALLORY] [Bob->Alice] ciphertext seq=2 8d6f408d765fb6c257420daafa7f74f9d9fc9fb0... (34 B) - unreadable
-16:11:51.480 +   45.5ms [ALICE  ] received: 'OK, got message 2.'
-16:11:51.480 +   45.6ms [ALICE  ] sending: 'Thanks, talk later.'
-16:11:51.480 +   45.8ms [MALLORY] [Alice->Bob] ciphertext seq=3 f1f42d138006563ccae78bcb3fef71935eef9d53... (35 B) - unreadable
-16:11:51.481 +   46.2ms [BOB    ] received: 'Thanks, talk later.'
-16:11:51.481 +   46.2ms [MALLORY] [Bob->Alice] ciphertext seq=3 2845193e42ea67844ced1b7cb5a8e9a380955d0e... (34 B) - unreadable
-16:11:51.481 +   46.4ms [ALICE  ] received: 'OK, got message 3.'
-16:11:51.481 +   46.5ms [MALLORY] [Alice->Bob] BYE
-16:11:51.481 +   46.6ms [BOB    ] peer left the chat
-16:11:51.481 +   46.8ms [MALLORY] [Bob->Alice] BYE
-16:11:51.482 +   47.0ms [MALLORY] done. plaintext messages read: 0, messages modified: 0
-16:11:51.482 +   47.1ms [RESULT ] session fingerprints: Alice e9aa:6c03:acb9:2ff4:a052:bd1b:a3a0:3fd3 | Bob e9aa:6c03:acb9:2ff4:a052:bd1b:a3a0:3fd3 -> MATCH
-16:11:51.482 +   47.2ms [RESULT ] Bob received 3 message(s): ["Hi Bob, it's Alice. Ready for the transfer details?", 'Please transfer Rs 5000 to account 1234-5678.', 'Thanks, talk later.']
-16:11:51.482 +   47.2ms [RESULT ] Mallory read 0 plaintext message(s), modified 0
-16:11:51.482 +   47.2ms [RESULT ] expected: All messages delivered; Mallory reads nothing; session fingerprints match
-16:11:51.482 +   47.2ms [RESULT ] verdict : PASS - behaved as expected
+13:53:25.630 +    1.2ms [SETUP  ] Scenario 8: Authenticated DH, passive eavesdropper (normal use)
+13:53:25.630 +    1.6ms [SETUP  ] goal: Baseline: the full protocol working normally
+13:53:25.631 +    1.7ms [SETUP  ] protocol mode=authdh, attack=passive
+13:53:25.631 +    1.8ms [SETUP  ] Alice identity 72df:3066:abea:13fc:704b:a01f:0aeb:f0c0 (pinned by Bob)
+13:53:25.631 +    1.9ms [SETUP  ] Bob   identity 366a:b405:78a4:23f5:32c3:c57e:7b73:def4 (pinned by Alice)
+13:53:25.631 +    2.1ms [SETUP  ] Bob listens on 127.0.0.1:58587; Mallory intercepts on 127.0.0.1:45481
+13:53:25.633 +    4.2ms [ALICE  ] sending HELLO with ephemeral X25519 key 97221588ed851687...
+13:53:25.634 +    4.8ms [MALLORY] victim connected from 127.0.0.1:46714; opening connection to real server 127.0.0.1:58587
+13:53:25.635 +    6.7ms [MALLORY] [Alice->Bob] HELLO mode=authdh name=alice eph=97221588ed851687...
+13:53:25.637 +    8.2ms [BOB    ] received HELLO from alice with ephemeral key 97221588ed851687...
+13:53:25.638 +    9.7ms [MALLORY] [Bob->Alice] HELLO_ACK mode=authdh name=bob eph=64b21593c1ec94c4... +signature
+13:53:25.641 +   12.6ms [ALICE  ] verified bob's Ed25519 signature over the handshake transcript
+13:53:25.643 +   13.7ms [ALICE  ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint 95db:c5da:a404:dc24:9753:448c:522f:99fa
+13:53:25.644 +   14.8ms [ALICE  ] secure session with bob established (mode=authdh)
+13:53:25.644 +   15.5ms [ALICE  ] sending: "Hi Bob, it's Alice. Ready for the transfer details?"
+13:53:25.644 +   15.1ms [MALLORY] [Alice->Bob] FINISH
+13:53:25.646 +   17.0ms [MALLORY] [Alice->Bob] ciphertext seq=1 ba2f2d2bbfb42e82c36f3285d05de7ba90bbd52c... (67 B) - unreadable
+13:53:25.647 +   17.7ms [BOB    ] verified alice's Ed25519 signature over the handshake transcript
+13:53:25.647 +   18.4ms [BOB    ] derived AES-256-GCM session keys via HKDF-SHA256; session fingerprint 95db:c5da:a404:dc24:9753:448c:522f:99fa
+13:53:25.647 +   18.6ms [BOB    ] secure session with alice established (mode=authdh)
+13:53:25.686 +   57.3ms [BOB    ] received: "Hi Bob, it's Alice. Ready for the transfer details?"
+13:53:25.687 +   57.8ms [MALLORY] [Bob->Alice] ciphertext seq=1 4262a487ab387ea66db42459d68759c58ffca0eb... (34 B) - unreadable
+13:53:25.687 +   58.5ms [ALICE  ] received: 'OK, got message 1.'
+13:53:25.688 +   58.7ms [ALICE  ] sending: 'Please transfer Rs 5000 to account 1234-5678.'
+13:53:25.688 +   59.3ms [MALLORY] [Alice->Bob] ciphertext seq=2 447ff702ed0954f1589c4eafc5ec40ab300ff3c0... (61 B) - unreadable
+13:53:25.689 +   60.1ms [BOB    ] received: 'Please transfer Rs 5000 to account 1234-5678.'
+13:53:25.690 +   60.7ms [MALLORY] [Bob->Alice] ciphertext seq=2 69f4051a59210d2e23e728f0b2d5d8cab1cf213d... (34 B) - unreadable
+13:53:25.690 +   61.6ms [ALICE  ] received: 'OK, got message 2.'
+13:53:25.691 +   61.8ms [ALICE  ] sending: 'Thanks, talk later.'
+13:53:25.691 +   62.3ms [MALLORY] [Alice->Bob] ciphertext seq=3 4976edff4476fd7b6aabbe93a0f2b95bfd3d2238... (35 B) - unreadable
+13:53:25.692 +   63.1ms [BOB    ] received: 'Thanks, talk later.'
+13:53:25.693 +   63.7ms [MALLORY] [Bob->Alice] ciphertext seq=3 0ca174e4c796c3f5b50c6850d326c37e8cb6da94... (34 B) - unreadable
+13:53:25.693 +   64.7ms [ALICE  ] received: 'OK, got message 3.'
+13:53:25.694 +   65.2ms [MALLORY] [Alice->Bob] BYE
+13:53:25.695 +   65.9ms [BOB    ] peer left the chat
+13:53:25.695 +   66.5ms [MALLORY] [Bob->Alice] BYE
+13:53:25.697 +   67.7ms [MALLORY] done. plaintext messages read: 0, messages modified: 0
+13:53:25.697 +   68.4ms [RESULT ] session fingerprints: Alice 95db:c5da:a404:dc24:9753:448c:522f:99fa | Bob 95db:c5da:a404:dc24:9753:448c:522f:99fa -> MATCH
+13:53:25.697 +   68.5ms [RESULT ] Bob received 3 message(s): ["Hi Bob, it's Alice. Ready for the transfer details?", 'Please transfer Rs 5000 to account 1234-5678.', 'Thanks, talk later.']
+13:53:25.697 +   68.5ms [RESULT ] Mallory read 0 plaintext message(s), modified 0
+13:53:25.697 +   68.6ms [RESULT ] expected: All messages delivered; Mallory reads nothing; session fingerprints match
+13:53:25.698 +   68.6ms [RESULT ] verdict : PASS - behaved as expected

@@ -29,7 +29,7 @@
     "mallory_modified": 0,
     "alice_fp": "",
     "bob_fp": "",
-    "handshake_ms": 1.8218919976789039
+    "handshake_ms": 3.430033000000776
   },
   {
     "scenario": 2,
@@ -52,9 +52,9 @@
     "bob_alert": "",
     "mallory_read": [],
     "mallory_modified": 0,
-    "alice_fp": "6064:9e61:3a40:8807:1aed:b1c4:a9ef:f118",
-    "bob_fp": "6064:9e61:3a40:8807:1aed:b1c4:a9ef:f118",
-    "handshake_ms": 12.975063000340015
+    "alice_fp": "68f3:cc20:14bf:ef23:e246:d3ff:a4fb:6945",
+    "bob_fp": "68f3:cc20:14bf:ef23:e246:d3ff:a4fb:6945",
+    "handshake_ms": 18.034037999996144
   },
   {
     "scenario": 3,
@@ -84,9 +84,9 @@
       "OK, got message 3."
     ],
     "mallory_modified": 1,
-    "alice_fp": "db19:5a07:7394:00ad:972f:0e67:bf9b:02a7",
-    "bob_fp": "f5d4:24ba:9776:1546:9831:40b0:b388:a6ff",
-    "handshake_ms": 1.7303299973718822
+    "alice_fp": "c22d:3af6:3054:5c16:1ce5:45d6:1266:ce31",
+    "bob_fp": "c195:b1f4:9fe0:c0ca:bd2a:9b6c:2b1f:41bf",
+    "handshake_ms": 8.87920299999223
   },
   {
     "scenario": 4,
@@ -118,9 +118,9 @@
     "bob_alert": "AES-GCM authentication tag mismatch on message 1 - message was TAMPERED with, session closed",
     "mallory_read": [],
     "mallory_modified": 0,
-    "alice_fp": "3e0d:f14f:42c8:0c9c:c9ee:0146:d8d8:8f83",
-    "bob_fp": "3e0d:f14f:42c8:0c9c:c9ee:0146:d8d8:8f83",
-    "handshake_ms": 6.464607999077998
+    "alice_fp": "7898:a3d7:1bfa:35e1:30df:8567:0c64:403a",
+    "bob_fp": "7898:a3d7:1bfa:35e1:30df:8567:0c64:403a",
+    "handshake_ms": 12.301303999976199
   },
   {
     "scenario": 6,
@@ -139,9 +139,9 @@
     "bob_alert": "REPLAYED message detected (seq 1, expected 2) - dropped, session closed",
     "mallory_read": [],
     "mallory_modified": 0,
-    "alice_fp": "121d:f0ea:a615:f370:ded6:1f0e:3109:c303",
-    "bob_fp": "121d:f0ea:a615:f370:ded6:1f0e:3109:c303",
-    "handshake_ms": 4.973547998815775
+    "alice_fp": "46a8:b18b:c482:646a:fbb3:89d0:fbfd:da86",
+    "bob_fp": "46a8:b18b:c482:646a:fbb3:89d0:fbfd:da86",
+    "handshake_ms": 9.10687800001142
   },
   {
     "scenario": 7,
@@ -181,8 +181,8 @@
     "bob_alert": "",
     "mallory_read": [],
     "mallory_modified": 0,
-    "alice_fp": "e9aa:6c03:acb9:2ff4:a052:bd1b:a3a0:3fd3",
-    "bob_fp": "e9aa:6c03:acb9:2ff4:a052:bd1b:a3a0:3fd3",
-    "handshake_ms": 2.407140000286745
+    "alice_fp": "95db:c5da:a404:dc24:9753:448c:522f:99fa",
+    "bob_fp": "95db:c5da:a404:dc24:9753:448c:522f:99fa",
+    "handshake_ms": 11.744975999988583
   }
 ]

@@ -1,6 +1,6 @@
 # SecureChat scenario results
 
-Run at 2026-12-01T16:11:51 on victus (Linux 7.0.0-44-generic, Python 3.14.4)
+Run at 2026-12-02T13:53:25 on victus (Linux 7.0.0-44-generic, Python 3.14.4)
 
 | # | Scenario | Mode | Attack | Mallory read | Modified | Alert raised | Expected behaviour | Verdict |
 |---|---|---|---|---|---|---|---|---|

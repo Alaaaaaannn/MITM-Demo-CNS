@@ -46,6 +46,9 @@ function runs(text, base = {}) {
 
 function makeKit(opts) {
   const { bodySize, font, contentWidth, justify = true, codeSize, captionSize, tableSize } = opts;
+  const headerFill = opts.headerFill || "D9E2F3";
+  const borderColor = opts.borderColor || "808080";
+  const centerHeader = !!opts.centerHeader;
   const base = { codeSize };
   let figNo = 0, tabNo = 0;
 
@@ -98,7 +101,7 @@ function makeKit(opts) {
   const nextFig = () => figNo + 1;
   const nextTab = () => tabNo + 1;
 
-  const border = { style: d.BorderStyle.SINGLE, size: 4, color: "808080" };
+  const border = { style: d.BorderStyle.SINGLE, size: 4, color: borderColor };
   const borders = { top: border, bottom: border, left: border, right: border };
 
   function table(header, rows, widths, caption, o = {}) {
@@ -109,10 +112,10 @@ function makeKit(opts) {
     cw[cw.length - 1] += contentWidth - cw.reduce((a, b) => a + b, 0);
     const cell = (text, i, head) => new d.TableCell({
       borders, width: { size: cw[i], type: d.WidthType.DXA },
-      shading: head ? { fill: "D9E2F3", type: d.ShadingType.CLEAR, color: "auto" } : undefined,
+      shading: head ? { fill: headerFill, type: d.ShadingType.CLEAR, color: "auto" } : undefined,
       margins: { top: 50, bottom: 50, left: 90, right: 90 },
       children: [new d.Paragraph({
-        alignment: o.alignCols && o.alignCols[i] === "r" ? d.AlignmentType.RIGHT : d.AlignmentType.LEFT,
+        alignment: head && centerHeader ? d.AlignmentType.CENTER : o.alignCols && o.alignCols[i] === "r" ? d.AlignmentType.RIGHT : d.AlignmentType.LEFT,
         children: runs(String(text), { size: tableSize, bold: head ? true : undefined, codeSize: tableSize - 2 }),
       })],
     });

@@ -1,22 +1,35 @@
-"""Find the printed page number of each heading in the rendered report PDF."""
-import json, re, subprocess, sys
-pdf, headings_json, out = sys.argv[1:4]
+"""Find the page range of each Table of Contents entry in the rendered report PDF.
+
+Pages are numbered continuously from the cover (DL report format), so the printed
+page number equals the PDF page index + 1.
+usage: toc_pages.py report.pdf toc_entries.json out.json
+"""
+import json
+import re
+import subprocess
+import sys
+
+pdf, entries_json, out = sys.argv[1:4]
 text = subprocess.run(["pdftotext", "-layout", pdf, "-"], capture_output=True, text=True, check=True).stdout
-pages = text.split("\f")
-norm = lambda s: re.sub(r"\s+", "", s)
-npages = [norm(p) for p in pages]
-toc_idx = next(i for i, p in enumerate(npages) if "TABLEOFCONTENTS" in p)
-# main matter starts on the first page after the TOC that contains the first heading
-heads = json.load(open(headings_json))
-first = norm(heads[0]["text"])
-start = next(i for i in range(toc_idx + 1, len(npages)) if first in npages[i])
-result, cursor = {}, start
-for h in heads:
-    key = norm(h["text"])
-    idx = next((i for i in range(cursor, len(npages)) if key in npages[i]), None)
+pages = [re.sub(r"\s+", "", p) for p in text.split("\f")]
+if pages and not pages[-1]:
+    pages.pop()
+toc_idx = next(i for i, p in enumerate(pages) if "tableofcontents" in p.lower())
+
+entries = json.load(open(entries_json))
+starts, cursor = [], toc_idx + 1
+for e in entries:
+    key = re.sub(r"\s+", "", e["find"])
+    idx = next((i for i in range(cursor, len(pages)) if key in pages[i]), None)
     if idx is None:
-        print("NOT FOUND:", h["text"]); continue
-    result[h["text"]] = idx - start + 1
+        sys.exit(f"TOC entry not found in PDF: {e['find']}")
+    starts.append(idx + 1)
     cursor = idx
+
+result = {}
+for i, e in enumerate(entries):
+    first = starts[i]
+    last = (starts[i + 1] - 1) if i + 1 < len(starts) else len(pages)
+    result[e["label"]] = str(first) if last <= first else f"{first}-{last}"
 json.dump(result, open(out, "w"), indent=1)
-print(f"{len(result)}/{len(heads)} headings located; main matter starts at PDF page {start + 1}")
+print(f"{len(result)} TOC entries located; document has {len(pages)} pages")

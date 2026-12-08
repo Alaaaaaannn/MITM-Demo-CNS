@@ -4,8 +4,8 @@ const path = require("path");
 const { d, data, f, makeKit, numberingConfig, excerpt, ROOT } = require("./common");
 const REFS = require("./references");
 
-const PAGE_W = 11906, PAGE_H = 16838; // A4
-const M = { top: 1440, bottom: 1440, left: 1800, right: 1440 };
+const PAGE_W = 12240, PAGE_H = 15840; // US Letter, as in the DL report template
+const M = { top: 1440, bottom: 1440, left: 1080, right: 1080 };
 const CW = PAGE_W - M.left - M.right;
 const FONT = "Times New Roman";
 
@@ -16,7 +16,9 @@ const aead = (c, s) => B.aead.find((r) => r.cipher === c && r.size === s);
 const passed = D.scen.filter((s) => s.passed).length;
 const tocPages = fs.existsSync(process.argv[2] || "") ? JSON.parse(fs.readFileSync(process.argv[2], "utf8")) : {};
 
-const K = makeKit({ bodySize: 24, font: FONT, contentWidth: CW, codeSize: 16, captionSize: 21, tableSize: 20 });
+// Tables follow the DL report: black single borders, bold centred header on D9D9D9 grey.
+const K = makeKit({ bodySize: 24, font: FONT, contentWidth: CW, codeSize: 16, captionSize: 21, tableSize: 22,
+  headerFill: "D9D9D9", borderColor: "000000", centerHeader: true });
 const { p, bullet, numbered, figure, table, code } = K;
 const headings = [];
 const H = (level, text, o) => { headings.push({ level, text }); return K.h(level, text, o); };
@@ -24,30 +26,104 @@ const pb = () => new d.Paragraph({ children: [new d.PageBreak()] });
 const center = (text, size, o = {}) => new d.Paragraph({ alignment: d.AlignmentType.CENTER, spacing: { after: o.after ?? 120, before: o.before ?? 0 },
   children: [new d.TextRun({ text, size, bold: o.bold, italics: o.italics, color: o.color, allCaps: o.caps })] });
 
-// ------------------------------------------------------------------ front matter
+// ------------------------------------------------------------------ front matter (format of the DL report)
+const TITLE = "SecureChat: Design, Implementation and Attack Analysis of an Authenticated End-to-End Encrypted Messaging Protocol";
+const COURSE = "Cryptography and Network Security";
+const CODE = "[Course Code]";
+const MEMBERS = [1, 2, 3, 4].map((i) => ({ name: `[Member ${i} Name]`, usn: `[USN ${i}]` }));
+const FACULTY = "[Faculty Name]", DESIGNATION = "[Designation]";
+
+const line = (text, o = {}) => new d.Paragraph({
+  alignment: o.align ?? d.AlignmentType.CENTER, spacing: { after: o.after ?? 80, before: o.before ?? 0 },
+  pageBreakBefore: o.pageBreakBefore,
+  children: (Array.isArray(text) ? text : [text]).map((t) => typeof t === "string"
+    ? new d.TextRun({ text: t, size: o.size, bold: o.bold, underline: o.underline ? { type: d.UnderlineType.SINGLE } : undefined })
+    : new d.TextRun({ size: o.size, ...t })),
+});
+const blank = (n = 1) => Array.from({ length: n }, () => new d.Paragraph({ children: [] }));
+
+// A plain table in the DL style: black 4-pt borders, optional grey bold header.
+const BLACK = { style: d.BorderStyle.SINGLE, size: 4, color: "000000" };
+const NONE = { style: d.BorderStyle.NONE, size: 0, color: "FFFFFF" };
+function dlTable(widths, rows, o = {}) {
+  const cellOf = (text, ci, ri) => {
+    const head = o.header && ri === 0;
+    const free = o.borderless && o.borderless.includes(ci);
+    return new d.TableCell({
+      width: { size: widths[ci], type: d.WidthType.DXA },
+      borders: free ? { top: NONE, bottom: NONE, right: NONE, left: BLACK } : { top: BLACK, bottom: BLACK, left: BLACK, right: BLACK },
+      shading: head && o.headerFill ? { fill: "D9D9D9", type: d.ShadingType.CLEAR, color: "auto" } : undefined,
+      verticalAlign: d.VerticalAlign.CENTER,
+      margins: { top: 40, bottom: 40, left: 100, right: 100 },
+      children: [new d.Paragraph({
+        alignment: (o.align && o.align[ci] === "c") || (head && o.centerHeader) ? d.AlignmentType.CENTER : d.AlignmentType.LEFT,
+        children: [new d.TextRun({ text: String(text), bold: head })],
+      })],
+    });
+  };
+  return new d.Table({
+    width: { size: widths.reduce((a, b) => a + b, 0), type: d.WidthType.DXA }, columnWidths: widths,
+    alignment: o.center ? d.AlignmentType.CENTER : undefined,
+    indent: o.indent ? { size: o.indent, type: d.WidthType.DXA } : undefined,
+    rows: rows.map((r, ri) => new d.TableRow({ cantSplit: true, children: r.map((t, ci) => cellOf(t, ci, ri)) })),
+  });
+}
+
+const logo = new d.Paragraph({ spacing: { after: 40 }, children: [new d.ImageRun({ type: "jpg",
+  data: fs.readFileSync(path.join(__dirname, "assets", "college_logo.jpg")), transformation: { width: 260, height: 77 },
+  altText: { title: "College logo", description: "Ramaiah Institute of Technology logo", name: "logo" } })] });
+
 const cover = [
-  center("CRYPTOGRAPHY AND NETWORK SECURITY", 28, { bold: true, before: 600 }),
-  center("Project Report (20-Mark Component)", 24, { after: 900 }),
-  center("SecureChat: Design, Implementation and Attack Analysis of an", 34, { bold: true, after: 60 }),
-  center("Authenticated End-to-End Encrypted Messaging Protocol", 34, { bold: true, after: 900 }),
-  center("Submitted by", 24, { italics: true, after: 200 }),
-  ...table(["Name", "Register / Roll No."],
-    [1, 2, 3, 4].map((i) => [`[Member ${i} Name]`, `[Roll No. ${i}]`]), [5, 3], null),
-  center("Under the guidance of", 24, { italics: true, before: 500, after: 80 }),
-  center("[Faculty Name, Designation]", 24, { bold: true, after: 900 }),
-  center("[Department of Computer Science and Engineering]", 24, { after: 60 }),
-  center("[College / University Name, City]", 24, { after: 60 }),
-  center("[Month Year]", 24),
+  logo,
+  ...blank(1),
+  line("Department of Artificial Intelligence and Data Science"),
+  line("Ramaiah Institute of Technology", { bold: true, size: 28 }),
+  line("(Autonomous Institute, Affiliated to VTU)", { size: 22 }),
+  ...blank(2),
+  line(TITLE, { bold: true, size: 32 }),
+  line(`${COURSE.toUpperCase()} PROJECT REPORT – ${CODE}`, { bold: true, size: 26 }),
+  ...blank(1),
+  line("SUBMITTED BY", { bold: true, after: 200 }),
+  dlTable([3571, 3571], [["Student Name", "Student USN"], ...MEMBERS.map((m) => [m.name, m.usn])],
+    { header: true, headerFill: true, center: true, align: ["c", "c"] }),
+  ...blank(1),
+  line("As part of the Course"),
+  line(`${COURSE} – ${CODE}`, { bold: true }),
+  ...blank(1),
+  line("SUPERVISED BY", { bold: true }),
+  line(FACULTY, { bold: true }),
+  ...blank(1),
+  line("DEPARTMENT OF ARTIFICIAL INTELLIGENCE AND DATA SCIENCE", { bold: true }),
+  line("RAMAIAH INSTITUTE OF TECHNOLOGY", { bold: true }),
+  line("[Month Year] – [Month Year]"),
 ];
 
 const certificate = [
-  center("CERTIFICATE", 30, { bold: true, before: 400, after: 500 }),
-  p("This is to certify that the project report entitled **\"SecureChat: Design, Implementation and Attack Analysis of an Authenticated End-to-End Encrypted Messaging Protocol\"** is a bona fide record of the work carried out by [Member 1 Name] ([Roll No. 1]), [Member 2 Name] ([Roll No. 2]), [Member 3 Name] ([Roll No. 3]) and [Member 4 Name] ([Roll No. 4]) as part of the 20-mark component of the course **Cryptography and Network Security** during the academic year [20XX–20XX].", { line: 360 }),
-  new d.Paragraph({ spacing: { before: 1800 }, tabStops: [{ type: d.TabStopType.RIGHT, position: CW }],
-    children: [new d.TextRun({ text: "Signature of the Faculty", bold: true }), new d.TextRun({ text: "\tSignature of the Head of Department", bold: true })] }),
-  new d.Paragraph({ tabStops: [{ type: d.TabStopType.RIGHT, position: CW }],
-    children: [new d.TextRun("[Faculty Name]"), new d.TextRun("\t[HoD Name]")] }),
-  new d.Paragraph({ spacing: { before: 600 }, children: [new d.TextRun("Date of demonstration: ____________________")] }),
+  line("CERTIFICATE", { bold: true, size: 32, pageBreakBefore: true }),
+  ...blank(2),
+  line([
+    { text: "This is to certify that " + MEMBERS.map((m) => `Name: ${m.name} (USN: ${m.usn})`).join(", ") + " have completed the “" },
+    { text: TITLE, bold: true },
+    { text: `” as part of ${COURSE} (${CODE}) Course.` },
+  ], { align: d.AlignmentType.JUSTIFIED }),
+  ...blank(1),
+  line("Submitted by", { align: d.AlignmentType.LEFT }),
+  dlTable([3372, 2415, 2900],
+    MEMBERS.map((m, i) => [`Name: ${m.name}`, `USN: ${m.usn}`, i === 0 ? "Guided by," : i === 1 ? `(${FACULTY})` : ""]),
+    { borderless: [2], align: ["l", "l", "c"] }),
+];
+
+const evaluation = [
+  line("Evaluation Sheet", { bold: true, size: 32, underline: true, after: 240, pageBreakBefore: true }),
+  dlTable([595, 1654, 2555, 1774, 1813, 969], [
+    ["Sl. No.", "USN", "Name", "Demonstration of Project (10M)", "Presentation & Report (10M)", "Total (20)"],
+    ...MEMBERS.map((m, i) => [`${i + 1}.`, m.usn, m.name, "", "", ""]),
+  ], { header: true, headerFill: true, centerHeader: true, center: true, align: ["c", "l", "l", "c", "c", "c"] }),
+  ...blank(2),
+  line("Evaluated By", { bold: true, align: d.AlignmentType.LEFT, after: 160 }),
+  line(`Name: ${FACULTY}`, { align: d.AlignmentType.LEFT, after: 0 }),
+  line(`Designation: ${DESIGNATION}`, { align: d.AlignmentType.LEFT, after: 0 }),
+  line("Signature: ___________________", { align: d.AlignmentType.LEFT, after: 0 }),
 ];
 
 const abstract = [
@@ -59,19 +135,23 @@ const abstract = [
 ];
 
 // ------------------------------------------------------------------ TOC (static, page numbers from a render pass)
-function tocBlock() {
-  const out = [center("TABLE OF CONTENTS", 30, { bold: true, before: 200, after: 300 })];
-  for (const hd of headings) {
-    const pg = tocPages[hd.text] ?? "0";
-    out.push(new d.Paragraph({
-      tabStops: [{ type: d.TabStopType.RIGHT, position: CW, leader: "dot" }],
-      indent: { left: hd.level === 1 ? 0 : 440 },
-      spacing: { after: hd.level === 1 ? 60 : 20, before: hd.level === 1 ? 100 : 0 },
-      children: [new d.TextRun({ text: hd.text, bold: hd.level === 1, size: hd.level === 1 ? 24 : 22 }),
-        new d.TextRun({ text: `\t${pg}`, bold: hd.level === 1, size: hd.level === 1 ? 24 : 22 })],
-    }));
+// Chapter-level entries, as in the DL report. `find` is the text toc_pages.py searches for in the PDF.
+function tocEntries() {
+  const entries = [{ label: "Abstract", find: "ABSTRACT" }];
+  for (const hd of headings.filter((h) => h.level === 1)) {
+    if (hd.text.startsWith("Appendix B") || hd.text.startsWith("Appendix C")) continue; // folded into "Appendices"
+    const label = hd.text.startsWith("Appendix A") ? "Appendices" : hd.text.replace(/^\d+\.\s*/, "");
+    entries.push({ label, find: hd.text });
   }
-  return out;
+  return entries;
+}
+function tocBlock() {
+  const rows = tocEntries().map((e, i) => [`${i + 1}.`, e.label, tocPages[e.label] ?? "00-00"]);
+  return [
+    line("Table of Contents", { bold: true, size: 32, underline: true, after: 240, pageBreakBefore: true }),
+    dlTable([1340, 4449, 1448], [["Sl. No.", "Table of Contents", "Page No"], ...rows],
+      { header: true, indent: 1457, align: ["c", "l", "l"] }),
+  ];
 }
 
 // ------------------------------------------------------------------ body
@@ -388,18 +468,19 @@ const doc = new d.Document({
     ],
   },
   numbering: numberingConfig(360),
+  // As in the DL report: pages are numbered continuously from the cover; the cover, certificate,
+  // evaluation sheet and contents carry no footer, and numbering becomes visible from the Abstract.
   sections: [
-    { properties: { page }, children: cover },
-    { properties: { page: { ...page, pageNumbers: { start: 1, formatType: d.NumberFormat.LOWER_ROMAN } } },
-      footers: { default: footer() }, children: [...certificate, pb(), ...abstract, pb(), ...tocBlock()] },
     { properties: { page: { ...page, pageNumbers: { start: 1, formatType: d.NumberFormat.DECIMAL } } },
-      headers: { default: header }, footers: { default: footer() }, children: body },
+      children: [...cover, ...certificate, ...evaluation, ...tocBlock()] },
+    { properties: { type: d.SectionType.NEXT_PAGE, page },
+      headers: { default: header }, footers: { default: footer() }, children: [...abstract, pb(), ...body] },
   ],
 });
 
 const out = path.join(ROOT, "docs", "CNS_Project_Report.docx");
 d.Packer.toBuffer(doc).then((buf) => {
   fs.writeFileSync(out, buf);
-  fs.writeFileSync(path.join(__dirname, "report_headings.json"), JSON.stringify(headings));
+  fs.writeFileSync(path.join(__dirname, "report_headings.json"), JSON.stringify(tocEntries()));
   console.log("wrote", out, `(${headings.length} headings)`);
 });

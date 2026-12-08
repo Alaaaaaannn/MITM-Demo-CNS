@@ -192,7 +192,7 @@ Run `./run_all.sh` and explain: "This runs 30 tests, all 8 attack scenarios and 
 | `securechat/` | The code: chat, protocol, crypto, attacker |
 | `tests/` | 30 automated tests |
 | `evidence/` | All proof of execution (regenerate with `./run_all.sh`) |
-| `docs/CNS_Project_Report.docx` / `.pdf` | Full report (33 pages): fill in names and roll numbers |
+| `docs/CNS_Project_Report.docx` / `.pdf` | Full report (36 pages): fill in names and roll numbers |
 | `docs/CNS_Technical_Paper_IEEE.docx` / `.pdf` | IEEE-format paper: fill in author names |
 | `README.md` | Short technical readme |
 

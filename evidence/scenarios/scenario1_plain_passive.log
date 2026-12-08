@@ -1,34 +1,34 @@
-16:11:51.145 +    1.0ms [SETUP  ] Scenario 1: No encryption, passive eavesdropper
-16:11:51.145 +    1.2ms [SETUP  ] goal: Show why encryption is needed
-16:11:51.145 +    1.2ms [SETUP  ] protocol mode=plain, attack=passive
-16:11:51.145 +    1.3ms [SETUP  ] Bob listens on 127.0.0.1:38855; Mallory intercepts on 127.0.0.1:49367
-16:11:51.148 +    3.6ms [ALICE  ] sending HELLO (plaintext mode, no keys)
-16:11:51.148 +    3.7ms [MALLORY] victim connected from 127.0.0.1:44528; opening connection to real server 127.0.0.1:38855
-16:11:51.148 +    4.3ms [MALLORY] [Alice->Bob] HELLO mode=plain name=alice
-16:11:51.149 +    4.7ms [MALLORY] [Bob->Alice] HELLO_ACK mode=plain name=bob
-16:11:51.149 +    5.2ms [ALICE  ] plaintext session with bob established (NO protection)
-16:11:51.149 +    5.4ms [ALICE  ] sending: "Hi Bob, it's Alice. Ready for the transfer details?"
-16:11:51.149 +    5.3ms [MALLORY] [Alice->Bob] FINISH
-16:11:51.150 +    5.8ms [BOB    ] plaintext session with alice established (NO protection)
-16:11:51.150 +    5.9ms [MALLORY] [Alice->Bob] PLAINTEXT READ: "Hi Bob, it's Alice. Ready for the transfer details?"
-16:11:51.191 +   46.9ms [BOB    ] received: "Hi Bob, it's Alice. Ready for the transfer details?"
-16:11:51.191 +   47.2ms [MALLORY] [Bob->Alice] PLAINTEXT READ: 'OK, got message 1.'
-16:11:51.192 +   47.6ms [ALICE  ] received: 'OK, got message 1.'
-16:11:51.192 +   47.7ms [ALICE  ] sending: 'Please transfer Rs 5000 to account 1234-5678.'
-16:11:51.192 +   47.9ms [MALLORY] [Alice->Bob] PLAINTEXT READ: 'Please transfer Rs 5000 to account 1234-5678.'
-16:11:51.192 +   48.4ms [BOB    ] received: 'Please transfer Rs 5000 to account 1234-5678.'
-16:11:51.193 +   48.9ms [MALLORY] [Bob->Alice] PLAINTEXT READ: 'OK, got message 2.'
-16:11:51.194 +   50.0ms [ALICE  ] received: 'OK, got message 2.'
-16:11:51.194 +   50.2ms [ALICE  ] sending: 'Thanks, talk later.'
-16:11:51.195 +   50.6ms [MALLORY] [Alice->Bob] PLAINTEXT READ: 'Thanks, talk later.'
-16:11:51.196 +   52.0ms [BOB    ] received: 'Thanks, talk later.'
-16:11:51.197 +   52.8ms [MALLORY] [Bob->Alice] PLAINTEXT READ: 'OK, got message 3.'
-16:11:51.198 +   53.7ms [ALICE  ] received: 'OK, got message 3.'
-16:11:51.198 +   54.2ms [MALLORY] [Alice->Bob] BYE
-16:11:51.199 +   54.9ms [BOB    ] peer left the chat
-16:11:51.200 +   55.6ms [MALLORY] [Bob->Alice] BYE
-16:11:51.202 +   57.7ms [MALLORY] done. plaintext messages read: 6, messages modified: 0
-16:11:51.203 +   58.5ms [RESULT ] Bob received 3 message(s): ["Hi Bob, it's Alice. Ready for the transfer details?", 'Please transfer Rs 5000 to account 1234-5678.', 'Thanks, talk later.']
-16:11:51.203 +   58.8ms [RESULT ] Mallory read 6 plaintext message(s), modified 0
-16:11:51.203 +   59.0ms [RESULT ] expected: Mallory reads every message (confidentiality broken)
-16:11:51.203 +   59.1ms [RESULT ] verdict : PASS - behaved as expected
+13:53:25.240 +    2.1ms [SETUP  ] Scenario 1: No encryption, passive eavesdropper
+13:53:25.240 +    2.2ms [SETUP  ] goal: Show why encryption is needed
+13:53:25.240 +    2.3ms [SETUP  ] protocol mode=plain, attack=passive
+13:53:25.240 +    2.4ms [SETUP  ] Bob listens on 127.0.0.1:37211; Mallory intercepts on 127.0.0.1:40677
+13:53:25.242 +    5.0ms [ALICE  ] sending HELLO (plaintext mode, no keys)
+13:53:25.243 +    5.1ms [MALLORY] victim connected from 127.0.0.1:44696; opening connection to real server 127.0.0.1:37211
+13:53:25.244 +    6.3ms [MALLORY] [Alice->Bob] HELLO mode=plain name=alice
+13:53:25.245 +    7.3ms [MALLORY] [Bob->Alice] HELLO_ACK mode=plain name=bob
+13:53:25.246 +    8.0ms [ALICE  ] plaintext session with bob established (NO protection)
+13:53:25.246 +    8.4ms [ALICE  ] sending: "Hi Bob, it's Alice. Ready for the transfer details?"
+13:53:25.246 +    8.1ms [MALLORY] [Alice->Bob] FINISH
+13:53:25.247 +    9.4ms [MALLORY] [Alice->Bob] PLAINTEXT READ: "Hi Bob, it's Alice. Ready for the transfer details?"
+13:53:25.247 +    9.5ms [BOB    ] plaintext session with alice established (NO protection)
+13:53:25.288 +   50.7ms [BOB    ] received: "Hi Bob, it's Alice. Ready for the transfer details?"
+13:53:25.289 +   51.5ms [MALLORY] [Bob->Alice] PLAINTEXT READ: 'OK, got message 1.'
+13:53:25.290 +   52.5ms [ALICE  ] received: 'OK, got message 1.'
+13:53:25.290 +   52.7ms [ALICE  ] sending: 'Please transfer Rs 5000 to account 1234-5678.'
+13:53:25.291 +   53.2ms [MALLORY] [Alice->Bob] PLAINTEXT READ: 'Please transfer Rs 5000 to account 1234-5678.'
+13:53:25.292 +   54.3ms [BOB    ] received: 'Please transfer Rs 5000 to account 1234-5678.'
+13:53:25.293 +   55.0ms [MALLORY] [Bob->Alice] PLAINTEXT READ: 'OK, got message 2.'
+13:53:25.293 +   55.8ms [ALICE  ] received: 'OK, got message 2.'
+13:53:25.294 +   56.1ms [ALICE  ] sending: 'Thanks, talk later.'
+13:53:25.294 +   56.5ms [MALLORY] [Alice->Bob] PLAINTEXT READ: 'Thanks, talk later.'
+13:53:25.295 +   57.2ms [BOB    ] received: 'Thanks, talk later.'
+13:53:25.296 +   58.0ms [MALLORY] [Bob->Alice] PLAINTEXT READ: 'OK, got message 3.'
+13:53:25.296 +   58.9ms [ALICE  ] received: 'OK, got message 3.'
+13:53:25.297 +   59.5ms [MALLORY] [Alice->Bob] BYE
+13:53:25.298 +   60.5ms [BOB    ] peer left the chat
+13:53:25.299 +   61.2ms [MALLORY] [Bob->Alice] BYE
+13:53:25.300 +   62.5ms [MALLORY] done. plaintext messages read: 6, messages modified: 0
+13:53:25.301 +   63.0ms [RESULT ] Bob received 3 message(s): ["Hi Bob, it's Alice. Ready for the transfer details?", 'Please transfer Rs 5000 to account 1234-5678.', 'Thanks, talk later.']
+13:53:25.301 +   63.3ms [RESULT ] Mallory read 6 plaintext message(s), modified 0
+13:53:25.301 +   63.5ms [RESULT ] expected: Mallory reads every message (confidentiality broken)
+13:53:25.301 +   63.6ms [RESULT ] verdict : PASS - behaved as expected

@@ -37,6 +37,11 @@ def main() -> None:
     p.add_argument("--peer", type=Path, help="peer's pinned public key (authdh)")
     args = p.parse_args()
 
+    for path in (args.key, args.peer):
+        if path and not path.exists():
+            sys.exit(f"Key file '{path}' not found. Create the keys first:\n"
+                     f"  .venv/bin/python -m securechat.keygen alice\n"
+                     f"  .venv/bin/python -m securechat.keygen bob")
     identity = Identity.load(args.key) if args.key else None
     peer_public = load_public_key(args.peer) if args.peer else None
     if identity:
