@@ -4,3 +4,4 @@ __pycache__/
 docs/build/node_modules/
 docs/build/package-lock.json
 keys/*.key
+frontend/node_modules/

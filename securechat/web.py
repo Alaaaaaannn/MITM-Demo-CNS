@@ -2,7 +2,7 @@
 
   python -m securechat.web            # then open http://127.0.0.1:8000
 
-Serves web/index.html and runs scenarios live on request:
+Serves the built dashboard in web/ (source in frontend/, `npm run build`) and runs scenarios live on request:
   GET  /api/scenarios      list of the 8 scenarios
   POST /api/run/<n>        run scenario n now, return outcome + log + wire dump
 """
@@ -18,7 +18,10 @@ from pathlib import Path
 
 from .scenarios import ALICE_MESSAGES, SCENARIOS, run_scenario
 
-INDEX = Path(__file__).resolve().parent.parent / "web" / "index.html"
+WEB = (Path(__file__).resolve().parent.parent / "web").resolve()
+# Set explicitly: Windows' registry can map .js to text/plain, which browsers refuse for modules.
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
+         ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json"}
 BY_NUMBER = {sc.number: sc for sc in SCENARIOS}
 
 
@@ -51,10 +54,12 @@ class Handler(BaseHTTPRequestHandler):
         self._send(code, json.dumps(obj).encode(), "application/json")
 
     def do_GET(self) -> None:
-        if self.path in ("/", "/index.html"):
-            self._send(200, INDEX.read_bytes(), "text/html; charset=utf-8")
-        elif self.path == "/api/scenarios":
-            self._json(scenario_list())
+        if self.path == "/api/scenarios":
+            return self._json(scenario_list())
+        path = self.path.split("?", 1)[0]
+        f = (WEB / (path.lstrip("/") or "index.html")).resolve()
+        if f.is_file() and f.is_relative_to(WEB):  # resolve() + check blocks ../ traversal
+            self._send(200, f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
         else:
             self._json({"error": "not found"}, 404)
 
