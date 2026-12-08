@@ -1,32 +1,33 @@
 @import "tailwindcss";
 
-html { font-size: 17px; }
+/* Graphite ramp (packet-capture bench at night), one accent, toned semantics. */
+@theme {
+  --color-ink-950: #0e0f11;
+  --color-ink-900: #16181b;
+  --color-ink-800: #1f2226;
+  --color-ink-700: #2c3036;
+  --color-ink-400: #7d8590; /* hints only */
+  --color-ink-300: #a9b1bb; /* secondary, ~8:1 on ink-950 */
+  --color-ink-100: #eef1f4;
+  --color-accent: #5ec8e5;
+  --color-ok: #3ecf8e;
+  --color-bad: #f2555a;
+  --color-warn: #f5b53d;
+}
+
+html { font-size: 18px; }
 body { font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif; }
 
-.grid-bg {
-  background-image: linear-gradient(rgba(148,163,184,.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148,163,184,.08) 1px, transparent 1px);
-  background-size: 32px 32px;
-  animation: grid-drift 12s linear infinite;
-}
-@keyframes grid-drift { to { background-position: 32px 32px; } }
+:focus-visible { outline: 2px solid var(--color-ink-100); outline-offset: 2px; border-radius: 6px; }
 
-.scanlines { background: repeating-linear-gradient(0deg, rgba(255,255,255,.015) 0 1px, transparent 1px 3px); }
-
+/* Mallory listening on the link. */
 .radar { animation: spin 8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.breathe { animation: breathe 2.4s ease-in-out infinite; }
-@keyframes breathe { 50% { transform: scale(1.15); opacity: .2; } }
-
-.caret { animation: blink 1s steps(1) infinite; color: #38bdf8; }
+.caret { animation: blink 1s steps(1) infinite; color: var(--color-accent); }
 @keyframes blink { 50% { opacity: 0; } }
 
 .indeterminate { animation: indet 1.1s ease-in-out infinite; }
 @keyframes indet { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
 
-.shine { background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.25) 50%, transparent 70%);
-  animation: shine 2.8s ease-in-out infinite; }
-@keyframes shine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }

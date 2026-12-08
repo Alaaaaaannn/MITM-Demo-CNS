@@ -81,7 +81,7 @@ export function AnimatedBeam({
 
 export type LogLevel = "debug" | "info" | "warn" | "error" | "success";
 const levelText: Record<LogLevel, string> = {
-  debug: "text-slate-500", info: "text-sky-400", warn: "text-amber-400", error: "text-red-400", success: "text-emerald-400",
+  debug: "text-ink-400", info: "text-ink-300", warn: "text-warn", error: "text-bad", success: "text-ok",
 };
 const levelLabel: Record<LogLevel, string> = { debug: "DBG", info: "INF", warn: "WRN", error: "ERR", success: "OK " };
 
@@ -98,7 +98,7 @@ export function LogViewer({ follow = true, className, children }: { follow?: boo
   });
   return (
     <div ref={ref} onScroll={onScroll}
-      className={cn("overflow-auto rounded-lg border border-white/10 bg-black/40 p-3 font-mono text-[15px] leading-relaxed", className)}>
+      className={cn("overflow-auto rounded-lg border border-white/6 bg-ink-950 p-3 font-mono text-[16px] leading-relaxed", className)}>
       {children}
     </div>
   );
@@ -107,12 +107,12 @@ export function LogViewer({ follow = true, className, children }: { follow?: boo
 export function LogLine({ level = "info", time, source, className, children }:
   { level?: LogLevel; time?: React.ReactNode; source?: React.ReactNode; className?: string; children: React.ReactNode }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}
-      className={cn("flex gap-3 rounded px-1 py-0.5 break-words whitespace-pre-wrap hover:bg-white/5", className)}>
-      {time && <span className="shrink-0 text-slate-500 tabular-nums">{time}</span>}
-      <span className={cn("shrink-0 font-semibold select-none", levelText[level])}>{levelLabel[level]}</span>
+    <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      className={cn("flex gap-3 rounded px-1 py-0.5 break-words whitespace-pre-wrap", className)}>
+      {time && <span className="w-10 shrink-0 text-right text-ink-400 tabular-nums">{time}</span>}
+      <span className={cn("shrink-0 select-none", levelText[level])}>{levelLabel[level]}</span>
       {source && <span className="shrink-0">{source}</span>}
-      <span className="min-w-0 text-slate-200">{children}</span>
+      <span className="min-w-0 text-ink-100">{children}</span>
     </motion.div>
   );
 }
