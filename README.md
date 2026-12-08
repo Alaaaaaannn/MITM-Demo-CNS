@@ -21,6 +21,16 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ./run_all.sh            # tests + 8 attack scenarios + benchmarks + figures -> evidence/
 ```
 
+## Web dashboard
+
+```bash
+python -m securechat.web        # open http://127.0.0.1:8000
+```
+
+Pick any of the 8 scenarios and press **Run live**: Alice, Mallory and Bob run on real localhost
+sockets and the page shows what each one sent, read and received, a three-lane timeline of the
+log, and the raw wire capture. Standard library only (`http.server`); no extra dependencies.
+
 ## Live demo (three terminals)
 
 ```bash

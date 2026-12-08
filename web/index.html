@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecureChat · MITM Lab</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --line: #30363d; --text: #e6edf3; --muted: #8b949e;
+    --alice: #58a6ff; --bob: #3fb950; --mallory: #f85149; --setup: #8b949e; --result: #d2a8ff;
+    --ok: #3fb950; --bad: #f85149; --warn: #d29922;
+    --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+  header { padding: 20px 28px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 0; color: var(--muted); }
+  main { display: grid; grid-template-columns: 320px 1fr; min-height: calc(100vh - 66px); }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  nav { border-right: 1px solid var(--line); padding: 12px; }
+  nav button {
+    display: block; width: 100%; text-align: left; background: none; color: var(--text);
+    border: 1px solid transparent; border-radius: 8px; padding: 10px 12px; margin-bottom: 4px; cursor: pointer; font: inherit;
+  }
+  nav button:hover { background: var(--panel); }
+  nav button[aria-current="true"] { background: var(--panel); border-color: var(--line); }
+  nav .n { color: var(--muted); font-family: var(--mono); margin-right: 6px; }
+  .tag { display: inline-block; font: 12px var(--mono); padding: 1px 7px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); margin-right: 4px; }
+  .tag.plain { color: var(--bad); border-color: var(--bad); }
+  .tag.dh { color: var(--warn); border-color: var(--warn); }
+  .tag.authdh { color: var(--ok); border-color: var(--ok); }
+  section { padding: 24px 28px; min-width: 0; }
+  h2 { margin: 0 0 4px; font-size: 22px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .run { background: var(--alice); color: #0d1117; border: 0; border-radius: 8px; padding: 10px 18px; font: 600 15px system-ui; cursor: pointer; }
+  .run:disabled { opacity: .5; cursor: wait; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+  .verdict { font-weight: 600; padding: 6px 12px; border-radius: 8px; }
+  .verdict.pass { background: rgba(63,185,80,.15); color: var(--ok); }
+  .verdict.fail { background: rgba(248,81,73,.15); color: var(--bad); }
+
+  .actors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 700px) { .actors { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; min-width: 0; }
+  .card h3 { margin: 0 0 8px; font-size: 15px; }
+  .card.alice h3 { color: var(--alice); } .card.bob h3 { color: var(--bob); } .card.mallory h3 { color: var(--mallory); }
+  .card ul { margin: 0; padding-left: 18px; font-size: 13px; }
+  .card li { margin-bottom: 4px; word-break: break-word; }
+  .card .empty { color: var(--muted); font-size: 13px; }
+  .alert { margin-top: 8px; padding: 8px; border-radius: 6px; background: rgba(248,81,73,.12); color: var(--bad); font-size: 13px; word-break: break-word; }
+  .fp { font: 12px var(--mono); color: var(--muted); margin-top: 8px; word-break: break-all; }
+  mark { background: rgba(210,153,34,.3); color: inherit; border-radius: 3px; }
+
+  .lanes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .lanes .head { padding: 8px 12px; font-weight: 600; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .lanes .head.alice { color: var(--alice); } .lanes .head.mallory { color: var(--mallory); text-align: center; } .lanes .head.bob { color: var(--bob); text-align: right; }
+  .ev { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 3px 12px; font: 12.5px/1.45 var(--mono); opacity: 0; animation: in .25s forwards; }
+  .ev:nth-child(even) { background: rgba(255,255,255,.02); }
+  .ev .t { color: var(--muted); margin-right: 6px; }
+  .ev div { word-break: break-word; }
+  .ev.ALICE div { grid-column: 1; color: var(--alice); }
+  .ev.MALLORY div { grid-column: 2; color: var(--mallory); }
+  .ev.BOB div { grid-column: 3; color: var(--bob); text-align: right; }
+  .ev.SETUP div, .ev.RESULT div { grid-column: 1 / -1; color: var(--setup); text-align: center; }
+  .ev.RESULT div { color: var(--result); }
+  .ev.hot div { font-weight: 700; }
+  @keyframes in { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .ev { animation: none; opacity: 1; } }
+
+  details { margin-top: 20px; }
+  summary { cursor: pointer; color: var(--muted); }
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow: auto; font: 12px var(--mono); max-height: 420px; }
+  .placeholder { color: var(--muted); border: 1px dashed var(--line); border-radius: 10px; padding: 40px; text-align: center; }
+  .err { color: var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <h1>SecureChat · Man-in-the-Middle Lab</h1>
+  <p>Alice ⇄ <span style="color:var(--mallory)">Mallory</span> ⇄ Bob over real localhost TCP. Pick a scenario and run it live.</p>
+</header>
+<main>
+  <nav id="list" aria-label="Scenarios"></nav>
+  <section id="view"><div class="placeholder">Loading scenarios…</div></section>
+</main>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hi = s => esc(s).replace(/(1234-5678|9999-0000)/g, "<mark>$1</mark>");
+const LINE = /^\S+ \+\s*([\d.]+)ms \[(\w+)\s*\] (.*)$/;
+const HOT = /SECURITY ALERT|KEYSWAP|MODIFIED|DECRYPTED|PLAINTEXT|TAMPER|REPLAY|DOWNGRADE|verdict/i;
+let scenarios = [], current = null;
+
+function tags(s) { return `<span class="tag ${s.mode}">${s.mode}</span><span class="tag">${s.attack}</span>`; }
+
+function renderList() {
+  $("#list").innerHTML = scenarios.map(s =>
+    `<button data-n="${s.number}" aria-current="${s.number === current}">
+       <div><span class="n">${s.number}</span>${esc(s.title)}</div><div>${tags(s)}</div></button>`).join("");
+}
+
+function select(n) {
+  current = n; renderList();
+  const s = scenarios.find(x => x.number === n);
+  $("#view").innerHTML = `
+    <h2>${esc(s.title)}</h2>
+    <p class="sub">${tags(s)} ${esc(s.goal)}</p>
+    <div class="row"><button class="run" id="run">▶ Run live</button>
+      <span class="sub" style="margin:0">Expected: ${esc(s.expected)}</span></div>
+    <div id="out"><div class="placeholder">Press <b>Run live</b> to start Alice, Mallory and Bob.</div></div>`;
+  $("#run").onclick = () => run(n);
+}
+
+function list(items) {
+  return items.length ? `<ul>${items.map(m => `<li>${hi(m)}</li>`).join("")}</ul>` : `<div class="empty">nothing</div>`;
+}
+
+async function run(n) {
+  const btn = $("#run"); btn.disabled = true; btn.textContent = "Running…";
+  try {
+    const res = await fetch(`/api/run/${n}`, { method: "POST" });
+    if (!res.ok) throw new Error((await res.json()).error || res.status);
+    const r = await res.json(), o = r.outcome;
+    if (current !== n) return;
+    const events = r.log.map(l => l.match(LINE)).filter(Boolean);
+    $("#out").innerHTML = `
+      <div class="row"><span class="verdict ${r.passed ? "pass" : "fail"}">${r.passed ? "✔ PASS — behaved as expected" : "✘ FAIL — unexpected behaviour"}</span>
+        <span class="sub" style="margin:0">handshake ${o.handshake_ms.toFixed(1)} ms</span></div>
+      <div class="actors">
+        <div class="card alice"><h3>Alice sent</h3>${list(r.sent)}
+          ${o.alice_alert ? `<div class="alert">⚠ ${esc(o.alice_alert)}</div>` : ""}
+          ${o.alice_fp ? `<div class="fp">session ${esc(o.alice_fp)}</div>` : ""}</div>
+        <div class="card mallory"><h3>Mallory read (${o.mallory_read.length}) · modified ${o.mallory_modified}</h3>${list(o.mallory_read)}</div>
+        <div class="card bob"><h3>Bob received</h3>${list(o.bob_received)}
+          ${o.bob_alert ? `<div class="alert">⚠ ${esc(o.bob_alert)}</div>` : ""}
+          ${o.bob_fp ? `<div class="fp">session ${esc(o.bob_fp)}${o.alice_fp && o.alice_fp !== o.bob_fp ? ' <span style="color:var(--bad)">≠ Alice</span>' : ""}</div>` : ""}</div>
+      </div>
+      <div class="lanes" id="lanes">
+        <div class="head alice">Alice</div><div class="head mallory">Mallory</div><div class="head bob">Bob</div>
+        ${events.map(([, ms, who, msg], i) =>
+          `<div class="ev ${who}${HOT.test(msg) ? " hot" : ""}" style="animation-delay:${Math.min(i * 60, 4000)}ms">
+             <div><span class="t">+${ms}</span>${hi(msg)}</div></div>`).join("")}
+      </div>
+      ${r.wire ? `<details><summary>Raw wire capture (what Mallory saw on TCP)</summary><pre>${esc(r.wire)}</pre></details>` : ""}`;
+  } catch (e) {
+    $("#out").innerHTML = `<p class="err">Run failed: ${esc(e.message)}</p>`;
+  } finally {
+    if (current === n) { btn.disabled = false; btn.textContent = "▶ Run again"; }
+  }
+}
+
+$("#list").onclick = e => { const b = e.target.closest("button[data-n]"); if (b) select(+b.dataset.n); };
+fetch("/api/scenarios").then(r => r.json()).then(s => { scenarios = s; select(s[0].number); })
+  .catch(() => { $("#view").innerHTML = `<p class="err">Cannot reach the server. Start it with <code>python -m securechat.web</code>.</p>`; });
+</script>
+</body>
+</html>
